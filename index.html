@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Australian Provenance Project — Homepage concept</title>
-  <meta name="description" content="Homepage design concept for the Australian Provenance Project: Andamooka opal, its story and its SOLID." />
+  <title>ERA, Opal under new light — Australian Provenance Project</title>
+  <meta name="description" content="Explore, Recover, Authenticate. Andamooka opal under new light: a homepage concept for the Australian Provenance Project." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0d0b09" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23c8a96a' stroke-width='2'/%3E%3C/svg%3E" />
@@ -15,7 +15,7 @@
   <!-- Gated entry. Skipped for reduced motion / returning visits. -->
   <div class="entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="entry-title" hidden>
     <div class="entry__inner">
-      <h2 class="entry__title" id="entry-title"><span>Every stone</span> <em>keeps a record.</em></h2>
+      <h2 class="entry__title" id="entry-title"><span>ERA.</span> <em>Opal under new light.</em></h2>
       <div class="entry__bar" aria-hidden="true"><span id="entry-progress"></span></div>
       <p class="entry__status" id="entry-status" aria-live="polite">Bringing the stone into the light</p>
       <button class="btn btn--solid" id="entry-enter" type="button">Enter the collection</button>
@@ -29,15 +29,21 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="loupe" id="loupe" aria-hidden="true"><span>10×</span></div>
 
-  <!-- v5.8: viewer tools. On phones this bar sits directly under the docked stone, never over it. -->
+  <!-- Viewer tools. The stone stays on stage; on phones this bar sits directly under the docked stone, never over it. -->
   <div class="viewer" id="viewer">
-    <div class="viewer__bar" role="toolbar" aria-label="Look at the stone">
-      <button class="vbtn vbtn--uv" id="uv-torch" type="button" aria-pressed="false"><span class="vbtn__dot" aria-hidden="true"></span><span class="vbtn__txt">UV torch <em>365&nbsp;nm</em></span></button>
-      <button class="vbtn" id="look-closer" type="button" aria-pressed="false"><span class="vbtn__lens" aria-hidden="true"></span><span class="vbtn__txt">Look closer</span></button>
-      <button class="vbtn vbtn--dock" id="dock-toggle" type="button" aria-pressed="false"><span class="vbtn__txt">Smaller stone</span></button>
+    <div class="uvby" id="uv-by" aria-hidden="true"><img src="/media/teraglo-colour.webp" alt="" width="419" height="190" /><span>UV torch by TeraGlo</span></div>
+    <div class="viewer__bar" role="toolbar" aria-label="Light the stone">
+      <div class="lights" role="group" aria-label="Light">
+        <button class="vbtn vbtn--light" id="light-day" type="button" aria-pressed="true" data-light="day"><span class="vbtn__sw vbtn__sw--day" aria-hidden="true"></span><span class="vbtn__txt">Daylight</span></button>
+        <button class="vbtn vbtn--light" id="light-led" type="button" aria-pressed="false" data-light="led"><span class="vbtn__sw vbtn__sw--led" aria-hidden="true"></span><span class="vbtn__txt"><span class="hide-s">45° </span>LED<span class="show-s"> 45°</span></span></button>
+        <button class="vbtn vbtn--light vbtn--uv" id="uv-torch" type="button" aria-pressed="false"><span class="vbtn__dot" aria-hidden="true"></span><span class="vbtn__txt">365<span class="hide-s">&nbsp;nm</span> UV</span></button>
+        <button class="vbtn vbtn--light" id="light-glow" type="button" aria-pressed="false"><span class="vbtn__sw vbtn__sw--glow" aria-hidden="true"></span><span class="vbtn__txt">Afterglow</span></button>
+      </div>
+      <span class="viewer__rule" aria-hidden="true"></span>
+      <button class="vbtn" id="look-closer" type="button" aria-pressed="false"><span class="vbtn__lens" aria-hidden="true"></span><span class="vbtn__txt">Zoom<span class="hide-s"> to a sphere</span></span></button>
       <div class="microzoom" id="micro-zoom" hidden>
         <button class="vbtn vbtn--icon" id="micro-out" type="button" aria-label="Zoom out">−</button>
-        <input class="microzoom__range" id="micro-range" type="range" min="0" max="1000" value="0" aria-label="Magnification" />
+        <input class="microzoom__range" id="micro-range" type="range" min="0" max="1000" value="0" aria-label="Magnification, from the hand specimen to a single sphere" />
         <button class="vbtn vbtn--icon" id="micro-in" type="button" aria-label="Zoom in">+</button>
         <button class="vbtn" id="micro-close" type="button"><span class="vbtn__txt">Close</span></button>
       </div>
@@ -45,7 +51,7 @@
     <p class="viewer__status" id="viewer-status" aria-live="polite"></p>
   </div>
 
-  <!-- v5.8: "Look closer". An illustration of opal's silica spheres, not a micrograph. -->
+  <!-- "Zoom to a sphere": an illustration of opal's silica spheres, not a micrograph. -->
   <div class="micro" id="micro" hidden>
     <p class="micro__label">Illustration: how silica spheres make the colour</p>
     <div class="micro__scale" aria-hidden="true"><i id="micro-bar"></i><span id="micro-bar-label">1 µm</span></div>
@@ -59,14 +65,17 @@
 
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="#top">
-        <img class="brand__logo" src="/media/app-logo.svg" alt="The Australian Provenance Project" width="135" height="64" />
+      <a class="brand" href="#top" aria-label="The Australian Provenance Project, back to the top">
+        <img class="brand__logo" src="/media/app-logo-new.webp" alt="The Australian Provenance Project. Every place has a story." width="962" height="338" />
       </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#provenance">Andamooka</a>
-        <a href="#colour">Opal</a>
-        <a href="#read">Reading the light</a>
-        <a href="#ledger">TeraGlo</a>
+      <span class="brand__rule" aria-hidden="true"></span>
+      <a class="brand brand--tg" href="https://www.teraglo.io/" target="_blank" rel="noopener">
+        <img class="brand__tg" src="/media/teraglo-white.webp" alt="TeraGlo, scientific partner" width="419" height="190" />
+      </a>
+      <nav class="rail" id="rail" aria-label="Chapters">
+        <a href="#explore" data-act="explore"><span class="rail__n">01</span>Explore</a>
+        <a href="#recover" data-act="recover"><span class="rail__n">02</span>Recover</a>
+        <a href="#authenticate" data-act="authenticate"><span class="rail__n">03</span>Authenticate</a>
       </nav>
       <button class="palette-trigger" id="palette-open" type="button" aria-haspopup="dialog" aria-controls="palette">
         <span>Browse</span><span class="palette-trigger__key" id="kbd-hint">Ctrl K</span>
@@ -79,45 +88,37 @@
     <section class="chapter chapter--hero" id="top" data-stage="hero" aria-labelledby="hero-title">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <h1 class="display" id="hero-title">A new era of opal <em>discovery.</em></h1>
-          <p class="lede">It’s time to see Andamooka’s matrix opal in a new light, and learn how we can unlock its previously hidden value.</p>
-          <p class="triad">Explore. Recover. <em>Authenticate.</em></p>
-          <p class="body hero__solid">This is a piece of Andamooka hard matrix opal. Beside it, its <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span> is a&nbsp;twin of the real stone.</p>
+          <h1 class="display era" id="hero-title"><span class="era__word">ERA</span><span class="era__sub">Opal <em>under new light</em></span></h1>
+          <p class="lede">Explore, Recover, Authenticate. One piece of Andamooka hard matrix opal, seen in four kinds of light and followed all the way down to the silica it is made of.</p>
+          <p class="body hero__solid">The stone on the plinth is its <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span>, a&nbsp;twin of the real opal. Change the light below, or zoom from the hand specimen to a single sphere of silica.</p>
           <div class="actions">
-            <a class="btn btn--solid" href="#raw-deal">Begin in Andamooka</a>
-            <a class="btn btn--text" href="#ledger">Our scientific partner</a>
+            <a class="btn btn--solid" href="#explore">Begin with Explore</a>
+            <a class="btn btn--text" href="#story">The stone’s story</a>
           </div>
         </div>
       </div>
       <div class="wrap hero__foot">
-        <aside class="caption-block" aria-label="Current specimen">
-          <p class="caption-block__title"><span data-bind="name">Andamooka hard matrix opal</span></p>
-          <p>Shown as its <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span>. Drag to turn it, try the UV torch, or look closer, right down to the silica.</p>
-        </aside>
         <div class="twin-loader" id="twin-loader" role="status"><i></i><span>Bringing the stone into the light</span></div>
       </div>
     </section>
 
-    <!-- A RAW DEAL -->
-    <section class="chapter chapter--left" id="raw-deal" data-stage="case" aria-labelledby="deal-t">
+    <!-- ============ 01 EXPLORE ============ -->
+    <section class="chapter chapter--left act" id="explore" data-stage="case" data-act="explore" aria-labelledby="explore-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <p class="deal__tag">100 million year old stories, written in light, trapped in stone.</p>
-          <h2 class="title title--lg" id="deal-t">Matrix has had a <em>raw deal.</em></h2>
-          <p class="body">For a long time, Andamooka matrix has carried a poorer name than the stone deserves. Some of that comes from treated matrix being passed off as black opal. Some of it is a quieter stigma: the idea that if a stone needs treating, it must be worth less. This stone is treated to darken the background. We’re testing whether quality hard matrix belongs closer to boulder opal, and we think it deserves a fairer category.</p>
-          <p class="body">We’re not trying to push the price of matrix up. We’re adding a layer of value that wasn’t being counted: a stone’s provenance, the history of Andamooka, and the characters who lived it.</p>
-          <p class="lead deal__close">Some stones, like some people, look rough on&nbsp;the&nbsp;surface and are easy to dismiss. Take a second look, and the light comes through.</p>
+          <h2 class="act__title" id="explore-t"><span class="act__n">01</span>Explore</h2>
+          <p class="act__lead">Investigating UV-induced fluorescence as a proxy for opal-associated horizons.</p>
+          <p class="body">Opal hides underground. Under the right ultraviolet light, the ground around it starts to give itself away. This is where the work begins: in the field at Andamooka, reading the rock for signs that opal is near.</p>
         </div>
       </div>
     </section>
 
-    <!-- PROVENANCE -->
-    <section class="chapter chapter--left" id="provenance" data-stage="prov" aria-labelledby="prov-t">
+    <section class="chapter chapter--left" id="provenance" data-stage="prov" data-act="explore" aria-labelledby="prov-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
           <h2 class="title" id="prov-t">Where a stone comes from is <em>part of what it is.</em></h2>
           <p class="lead">Provenance is a stone’s documented story: where it was found, who has held it, and what has been done to it along the way.</p>
-          <p class="body">Andamooka, on the edge of Lake Torrens in outback South Australia, has been producing opal since the 1930s. A stone that keeps its record keeps that place with it. For a buyer it means confidence in what they hold. For a miner, it means credit for the find. For the town, it means a name that travels with every stone.</p>
+          <p class="body">Andamooka, on the edge of Lake Torrens in outback South Australia, has been producing opal since the 1930s. A stone that keeps its record keeps that place with it, and the people who found it.</p>
           <dl class="specs">
             <div><dt>Field</dt><dd>Andamooka, South Australia</dd></div>
             <div><dt>Host rock</dt><dd>Early Cretaceous marine sediments</dd></div>
@@ -127,8 +128,7 @@
       </div>
     </section>
 
-    <!-- MATRIX -->
-    <section class="chapter chapter--right" id="matrix" data-stage="matrix" aria-labelledby="matrix-t">
+    <section class="chapter chapter--right" id="matrix" data-stage="matrix" data-act="explore" aria-labelledby="matrix-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
           <h2 class="title" id="matrix-t">Opal that lives <em>inside its rock.</em></h2>
@@ -136,7 +136,7 @@
           <div class="compare">
             <article class="compare__item">
               <h3>Hard matrix</h3>
-              <p>Fine-grained, pale rock that began as limestone, with opal in its pores and seams. Dense enough to take a true polish.</p>
+              <p>Fine-grained, pale rock with opal in its pores and seams. Dense enough to take a true polish. This stone is hard matrix.</p>
               <div class="porosity" aria-label="Relative porosity: low"><span>Takes in less</span><i style="--at:.24"></i><span>more</span></div>
             </article>
             <article class="compare__item">
@@ -146,32 +146,119 @@
             </article>
           </div>
           <p class="note">Porosity is described, not measured. Andamooka is often said to be the only field that yields both kinds.</p>
-          <p class="body">The clays at the opal level settled in a shallow inland sea more than 100 million years ago. Some boulders in them are far older: the limestone that became hard matrix is thought to be Cambrian, over 500 million years old. The opal came much later. Most South Australian opal is thought to have formed within roughly the last 20 million years, as groundwater carried dissolved silica down into cavities and pores. So every stone holds two stories, the rock’s and the opal’s.</p>
         </div>
       </div>
     </section>
 
-    <!-- TWO MATRICES IN MOTION -->
-    <section class="chapter chapter--left" id="edges" data-stage="edge" aria-labelledby="edges-t">
+    <section class="chapter chapter--right" id="uv" data-stage="uv" data-act="explore" aria-labelledby="uv-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <h2 class="title" id="edges-t">A sponge, <em>and a prism.</em></h2>
-          <p class="lead">The two matrices behave nothing alike, and you can see it the moment you handle them.</p>
-          <figure class="sponge" aria-labelledby="sponge-cap">
-            <canvas id="sponge-canvas" aria-hidden="true"></canvas>
-            <figcaption id="sponge-cap"><span class="sponge__name">Rainbow matrix</span> Coarse, open grains. Liquid wicks through it like a sponge, and its colour is scattered as tiny points between the grains.</figcaption>
-          </figure>
-          <div class="prism">
-            <p class="sponge__name">Hard matrix, like this stone</p>
-            <p class="body">Dense and fine, with the opal in tight sheets and pockets. The colour comes in bars of green and blue that switch on and off, and every time an edge rounds past the light the whole pattern changes. Scroll, and watch the <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span> turn.</p>
-          </div>
-          <p class="note">The sponge is an illustration; the turning stone is this stone’s own play of colour, after treatment to darken the background. The colour bars still switch as an edge rolls past. Concrete is usually treated and sealed; hard matrix can be treated or left natural.</p>
+          <h2 class="title" id="uv-t">Under UV, <em>the opal level glows red.</em></h2>
+          <p class="lead">Under shortwave ultraviolet, at 275&nbsp;nm and 254&nbsp;nm, material in the opal level fluoresces an intense red. It sits below the opal, and only where the opal occurs.</p>
+          <p class="body">That red is a guide. If it holds up across more ground, it could tell a miner they are at the opal level before the first stone shows itself.</p>
+          <details class="deeper">
+            <summary>Go deeper: <em>why things glow</em></summary>
+            <div class="deeper__body">
+              <p>Ultraviolet is light the eye can’t see. When a photon of it is absorbed, it lifts an electron in a tiny flaw or trace impurity to a higher-energy state. The electron drops back almost at once, shedding a little energy as heat, so the light that leaves has less energy and a longer wavelength. That is how invisible ultraviolet becomes visible colour.</p>
+              <p>Different materials answer different wavelengths. Some respond best to longwave UV at 365&nbsp;nm, others to shortwave light at 254&nbsp;nm or 275&nbsp;nm, which is why we image at several.</p>
+              <p class="deeper__theory"><b>Working theory.</b> The red layer could become an indicator for opal exploration. What would confirm it: systematic imaging across more sites, portable XRF and emission spectra of the fluorescing layer, and showing that it is absent where there is no opal.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- COLOUR -->
-    <section class="chapter chapter--left chapter--wide" id="colour" data-stage="colour" aria-labelledby="colour-t">
+    <section class="uvset" id="opal-level" data-stage="uvphotos" data-act="explore" aria-label="The opal level under 275 nm UV">
+      <div class="wrap">
+        <div class="uvset__grid">
+          <figure class="uvset__lead"><img src="/media/opal-level-275-2-cut.webp" width="1500" height="992" loading="lazy" alt="Opal-level material glowing red and orange under 275 nm ultraviolet light, with small blue flecks" /></figure>
+          <figure class="uvset__side"><img src="/media/opal-level-275-1-cut.webp" width="1500" height="757" loading="lazy" alt="A seam of opal-level material glowing orange under 275 nm ultraviolet light, with blue-grey rock around it" /></figure>
+          <figure class="uvset__side"><img src="/media/opal-level-275-3-cut.webp" width="1500" height="1056" loading="lazy" alt="A broken face of opal-level material glowing red-orange under 275 nm ultraviolet light" /></figure>
+        </div>
+        <p class="uvset__cap"><span>The opal level under 275&nbsp;nm UV.</span> Real photographs of opal-level material from the field, not the stone on this page.</p>
+      </div>
+    </section>
+
+    <section class="path" id="same-path" data-stage="uvphotos" data-act="explore" aria-labelledby="path-t">
+      <div class="wrap">
+        <div class="path__copy">
+          <h2 class="title" id="path-t">A separate stone, <em>green from uranium.</em></h2>
+          <p class="lead">This is a different stone from the field, not the opal on this page. It glows green under UV because it carries uranium. The opal’s own glow has nothing to do with it.</p>
+          <p class="badge-u"><span class="badge-u__el">U</span><span>Uranium: 229&nbsp;ppm <small>(one spot, portable XRF)</small></span></p>
+          <p class="body">Our working theory is that the uranium travelled along the same fluid pathways as the opal: the same silica-rich water, moving through the same rock. Finding one may help point to the other.</p>
+        </div>
+        <div class="path__grid">
+          <figure>
+            <img src="/media/u-stone-normal-cut.webp" width="1125" height="1500" loading="lazy" alt="The separate uranium-bearing field stone, photographed in normal light" />
+            <figcaption>Normal light</figcaption>
+          </figure>
+          <figure>
+            <img src="/media/u-stone-365nm-cut.webp" width="1125" height="1500" loading="lazy" alt="The separate uranium-bearing field stone glowing a duller green under 365 nanometre ultraviolet light" />
+            <figcaption>365&nbsp;nm UV</figcaption>
+          </figure>
+          <figure>
+            <img src="/media/u-stone-275nm-cut.webp" width="1070" height="1427" loading="lazy" alt="The separate uranium-bearing field stone glowing bright green under 275 nanometre ultraviolet light" />
+            <figcaption>275&nbsp;nm UV</figcaption>
+          </figure>
+        </div>
+        <details class="deeper deeper--wide">
+          <summary>Go deeper: <em>on the same path</em></summary>
+          <div class="deeper__body">
+            <p class="deeper__theory"><b>Working theory.</b> The uranium and the opal followed the same fluid pathways. What would confirm it: mapping uranium against opal across more samples, and dating or chemistry that links the two.</p>
+            <p>The reading is a single spot on the separate field stone, taken with a portable XRF. One spot is a clue, not a survey.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 02 RECOVER ============ -->
+    <section class="chapter chapter--left act" id="recover" data-stage="case" data-act="recover" aria-labelledby="recover-t">
+      <div class="wrap chapter__grid">
+        <div class="chapter__copy">
+          <h2 class="act__title" id="recover-t"><span class="act__n">02</span>Recover</h2>
+          <p class="act__lead">Using UV fluorescence and phosphorescence to assist in opal-bearing material identification.</p>
+          <ol class="method" aria-label="How the work is done">
+            <li><b>Field portable XRF</b><span>Reads the elements in a rock on the spot, without harming it.</span></li>
+            <li><b>UV fluorescence</b><span>Shows which material glows, and in what colour, under several wavelengths.</span></li>
+            <li><b>Imaging</b><span>Records each stone the same way, every time, so readings can be compared.</span></li>
+          </ol>
+          <p class="note">This is how the work is done: a method, applied stone by stone.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--left" id="cut" data-stage="cut" data-act="recover" aria-labelledby="cut-t">
+      <div class="wrap chapter__grid">
+        <div class="chapter__copy">
+          <h2 class="title" id="cut-t">A blade <em>through the stone.</em></h2>
+          <p class="lead">Scroll, and a blade passes through the <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span>. The cut face shows what matrix opal is: grains of rock, with opal filling the spaces between them.</p>
+          <figure class="cutface" aria-labelledby="cut-cap">
+            <canvas id="cut-canvas" aria-hidden="true"></canvas>
+            <figcaption id="cut-cap">Illustration of a cut face. Pale <b>host-rock grains</b>, with opal in the gaps between them catching the light.</figcaption>
+          </figure>
+          <details class="deeper">
+            <summary>Go deeper: <em>what the grains are</em></summary>
+            <div class="deeper__body">
+              <p>Andamooka’s hard matrix is silicified limestone: limestone whose grains were later replaced and cemented by silica (Keeling 1984). A 1984 state study found ooliths in it, small rounded grains that usually grow in shallow, agitated seas.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--right" id="dive" data-stage="dive" data-act="recover" aria-labelledby="dive-t">
+      <div class="wrap chapter__grid">
+        <div class="chapter__copy">
+          <h2 class="title" id="dive-t">One continuous dive, <em>down to the silica.</em></h2>
+          <p class="lead">From a stone in the hand to a single sphere of silica, in one movement. The scale bar keeps count as you go.</p>
+          <p class="body">Past the surface, the view becomes an illustration in the grey of an electron microscope: domains of tidy spheres, each patch sending back one colour, with jumbled spheres between them.</p>
+          <button class="btn btn--solid" id="dive-start" type="button">Start the dive</button>
+          <p class="note">An illustration drawn to scale, not a micrograph of this stone.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--left chapter--wide" id="colour" data-stage="colour" data-act="recover" aria-labelledby="colour-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
           <h2 class="title" id="colour-t">Colour from <em>order,</em> not pigment.</h2>
@@ -179,167 +266,247 @@
           <figure class="spheres" aria-labelledby="spheres-cap">
             <canvas id="spheres-canvas" width="560" height="320" aria-hidden="true"></canvas>
             <div class="spheres__controls">
-              <label for="sphere-size">Sphere diameter <output id="sphere-out" for="sphere-size">225 nm</output></label>
+              <label for="sphere-size">Sphere size <output id="sphere-out" for="sphere-size">225 nm</output></label>
               <input id="sphere-size" type="range" min="150" max="350" step="5" value="225" aria-describedby="sphere-read" />
               <div class="spectrum" aria-hidden="true"><i id="spectrum-mark"></i></div>
               <p class="spheres__read" id="sphere-read" aria-live="polite">Strongest reflection near 535 nm: green.</p>
             </div>
-            <figcaption id="spheres-cap" class="note">Simplified: light arriving straight on, silica spheres in a perfect stack. Smaller spheres send back violet and blue; larger ones reach orange and red. Real opal is never this tidy.</figcaption>
+            <figcaption id="spheres-cap" class="note">Simplified: light arriving straight on, silica spheres in a perfect stack. Smaller spheres send back violet and blue; larger ones reach orange and red.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- READING THE LIGHT -->
-    <section class="chapter chapter--right" id="read" data-stage="solid" aria-labelledby="read-t">
+    <section class="chapter chapter--right" id="light" data-stage="light" data-act="recover" aria-labelledby="light-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <h2 class="title" id="read-t">Then we read <em>the light.</em></h2>
-          <p class="lead">Every kind of light tells you something different about the same stone. Four readings, one record. The first is its <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span>.</p>
-          <p class="wordmark" aria-label="SOLID"><span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span></p>
-          <p class="body">A <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span> is a twin of a real opal. It holds the stone’s shape, surface and play of colour in three dimensions, so it can be examined anywhere without being handled. SOL for light, ID for identification.</p>
-          <figure class="photo-card media-slot" data-media="ledPhoto" hidden><img alt="The real opal, photographed under LED light at 45 degrees" width="312" height="199" /><figcaption>The real opal. Photographed under LED light at 45° in SolLab.</figcaption></figure>
+          <h2 class="title" id="light-t">Move the light, <em>move the colour.</em></h2>
+          <p class="lead">Play of colour depends on where the light comes from. Drag the lamp around the stone and watch the green and blue switch on and off.</p>
+          <div class="lamp" id="lamp-pad" role="slider" tabindex="0" aria-label="Lamp position around the stone" aria-valuetext="Lamp at 30 degrees left, 45 degrees up">
+            <span class="lamp__ring" aria-hidden="true"></span>
+            <span class="lamp__stone" aria-hidden="true"></span>
+            <span class="lamp__dot" id="lamp-dot" aria-hidden="true"></span>
+          </div>
+          <p class="note">Drag the lamp, or focus it and use the arrow keys. Higher in the circle is higher above the stone.</p>
         </div>
       </div>
     </section>
 
-    <section class="chapter chapter--left" id="hyperspectral" data-stage="hyper" aria-labelledby="hyper-t">
+    <section class="chapter chapter--left chapter--wide" id="order" data-stage="order" data-act="recover" aria-labelledby="order-t">
+      <div class="wrap chapter__grid">
+        <div class="chapter__copy">
+          <h2 class="title" id="order-t">Order, <em>and potch.</em></h2>
+          <p class="lead">Potch is opal without play of colour. It is the same silica, but the spheres are jumbled or uneven, so no single gap repeats and no colour comes back.</p>
+          <figure class="order" aria-labelledby="order-cap">
+            <canvas id="order-canvas" aria-hidden="true"></canvas>
+            <div class="order__controls">
+              <label for="order-range">Disturbance <output id="order-out" for="order-range">ordered</output></label>
+              <input id="order-range" type="range" min="0" max="100" value="0" aria-describedby="order-read" />
+              <p class="spheres__read" id="order-read" aria-live="polite">Tidy rows of one size: a bright, single colour.</p>
+            </div>
+            <figcaption id="order-cap" class="note">Illustration. Real opal mixes ordered patches and disturbed ones, which is why colour comes in flashes.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--left chapter--uv" id="lingers" data-stage="phos" data-act="recover" aria-labelledby="lingers-t">
+      <div class="wrap chapter__grid">
+        <div class="chapter__copy">
+          <h2 class="title" id="lingers-t">Light <em>that lingers.</em></h2>
+          <p class="lead">Opal is made of silica, and at a microscopic level that silica is full of tiny imperfections. When UV light hits the stone, it fills the opal with energy. Most of that energy comes straight back out as an instant glow, which is called fluorescence. Some of it gets caught in those tiny imperfections and leaks out slowly, so the stone keeps glowing softly for a few seconds after the light is switched off. That afterglow is called phosphorescence. Scientists think it’s the silica itself doing this, not anything added to the stone. It’s a bit like a glow-in-the-dark sticker: give it light, turn off the lamp, and it gives that light back slowly.</p>
+          <p class="timing">Stones from this parcel kept glowing for about 19 seconds after just 5 seconds under UV.</p>
+          <figure class="parcel">
+            <img src="/media/parcel-afterglow.webp" width="1100" height="1040" loading="lazy" alt="A parcel of nine Andamooka matrix opals glowing pale blue in the dark, after the UV light was switched off" />
+            <figcaption>The parcel in the dark, after the UV light was switched off.</figcaption>
+          </figure>
+          <button class="btn btn--text" id="replay-glow" type="button">Charge the <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span> with UV, then switch it off</button>
+          <details class="deeper">
+            <summary>Go deeper: <em>afterglow in opal</em></summary>
+            <div class="deeper__body">
+              <p>The blue glow of opal is linked to tiny defects in the silica itself (Vigier 2025). Afterglow is known in some Australian opal, sometimes lasting tens of seconds (Hennebois 2017).</p>
+              <p class="deeper__theory"><b>Working theory.</b> How long a stone glows, and in what colour, may help tell one stone from another. It is not a measure of purity or value.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 AUTHENTICATE ============ -->
+    <section class="chapter chapter--left chapter--wide act" id="authenticate" data-stage="models" data-act="authenticate" aria-labelledby="auth-t">
+      <div class="wrap chapter__grid">
+        <div class="chapter__copy">
+          <h2 class="act__title" id="auth-t"><span class="act__n">03</span>Authenticate</h2>
+          <p class="act__lead">One stone, multiple models of observation.</p>
+          <p class="body">Visible appearance, luminescent response and hyperspectral imaging together show how a stone’s light may support future provenance and digital certification for opal. Choose a way of seeing.</p>
+          <div class="models" role="group" aria-label="Ways of seeing this stone">
+            <button class="model" type="button" data-model="visible" aria-pressed="false">
+              <img src="/media/solid-led45-cut.webp" width="312" height="199" alt="" loading="lazy" />
+              <b>Visible light</b><span>The stone under a 45° LED, as photographed.</span>
+            </button>
+            <button class="model" type="button" data-model="lum" aria-pressed="false">
+              <img src="/media/solid-afterglow-cut.webp" width="314" height="208" alt="" loading="lazy" />
+              <b>Luminescence</b><span>Its glow under 365&nbsp;nm UV, and after.</span>
+            </button>
+            <button class="model" type="button" data-model="hyper" aria-pressed="false">
+              <span class="model__hyper" aria-hidden="true"></span>
+              <b>Hyperspectral</b><span>Many narrow bands, some beyond the eye.</span>
+            </button>
+          </div>
+          <p class="note">The two photographs are of this stone. The hyperspectral view is illustrative, not this stone’s data.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--left" id="hyperspectral" data-stage="hyper" data-act="authenticate" aria-labelledby="hyper-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
           <h2 class="title" id="hyper-t">Hyperspectral: <em>colour beyond colour.</em></h2>
           <p class="lead">A hyperspectral image records how a stone reflects light across many narrow bands of the spectrum, including some the eye can’t see.</p>
-          <p class="body">Each band is its own picture. Together they form a spectral signature of the surface, where opal, potch and host rock each answer differently.</p>
+          <p class="body">Each band is its own picture. Together they form a spectral signature of the surface, where opal, potch and host rock each answer differently. X-ray fluorescence adds the chemistry.</p>
           <div class="band" aria-hidden="true">
             <p class="band__read">Band <b id="band-nm">550</b> nm</p>
             <div class="band__track"><i id="band-mark"></i></div>
             <p class="band__ends"><span>visible</span><span>near infrared</span></p>
           </div>
           <p class="note">Illustrative. This view shows what a hyperspectral reading looks like; it is not this stone’s data.</p>
-          <div class="xrf-slot" id="xrf">
-            <h3>Hyperspectral imaging <em>+ XRF</em></h3>
-            <p class="body">X-ray fluorescence reads the chemical elements in a stone without harming it, adding chemistry to the optical record. This stone is nearly pure silica, with very little carbonate left. The large share recorded as light elements is mostly oxygen bound in that silica, which a handheld instrument cannot measure directly.</p>
-            <figure class="xrf">
-              <ul class="xrf__bars" id="xrf-bars"></ul>
-              <figcaption class="xrf__caption" id="xrf-caption">Handheld XRF, one spot on this stone. Elements below detection are not shown, and not detected doesn’t mean absent.</figcaption>
-            </figure>
-          </div>
+          <details class="deeper">
+            <summary>Go deeper: <em>this stone’s XRF</em></summary>
+            <div class="deeper__body">
+              <table class="xtable">
+                <caption>The <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span> stone, one spot</caption>
+                <tbody>
+                  <tr><th scope="row">Si</th><td>443,800 ppm</td><td>about 95% silica</td></tr>
+                  <tr><th scope="row">Al</th><td>8,580 ppm</td><td></td></tr>
+                  <tr><th scope="row">Fe</th><td>657 ppm</td><td></td></tr>
+                  <tr><th scope="row">Ca</th><td>285 ppm</td><td>very little carbonate left</td></tr>
+                  <tr><th scope="row">U, Cr, Mn</th><td>not detected</td><td></td></tr>
+                </tbody>
+              </table>
+              <p class="xline">XRF reading taken before treatment. One spot, portable XRF.</p>
+              <p>Not detected doesn’t mean absent; it means below what one spot can see.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <section class="chapter chapter--right" id="uv" data-stage="uv" aria-labelledby="uv-t">
+    <section class="chapter chapter--left chapter--wide" id="certificate" data-stage="cert" data-act="authenticate" aria-labelledby="cert-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <h2 class="title" id="uv-t">Under UV, <em>the opal level answers back.</em></h2>
-          <p class="lead">Under shortwave ultraviolet, at 254 nm and 275 nm, material in the opal level fluoresces red. It sits below the opal, and only where the opal occurs.</p>
-          <p class="body">Our approach pairs imaging, fluorescence and portable XRF with a proprietary machine-learning stack. What it’s showing gives significant cause for further research, in opal exploration and in adjacent materials.</p>
-          <div class="why">
-            <h3>Why it <em>glows</em></h3>
-            <p>Ultraviolet is light the eye can’t see. When a photon of it is absorbed, it lifts an electron in a tiny flaw or trace impurity to a higher-energy state. The electron drops back almost at once, shedding a little energy as heat, so the light that leaves has less energy and a longer wavelength. That is how invisible ultraviolet becomes visible colour.</p>
-            <p>Different materials answer different wavelengths. Some respond best to longwave UV at 365 nm, others to shortwave light at 254 nm or 275 nm, which is why we image at several.</p>
-            <p>Phosphorescence is the same story slowed down: some energy is held back, then let go gradually after the torch is off. Why this stone holds on to it is one of our open questions.</p>
+          <h2 class="title" id="cert-t">From specimen <em>to certificate.</em></h2>
+          <p class="lead">Each reading adds a layer to one record. Step through it.</p>
+          <ol class="strip" id="cert-strip" role="tablist" aria-label="Steps of the record">
+            <li><button type="button" role="tab" data-step="0" aria-selected="true">Visible specimen</button></li>
+            <li><button type="button" role="tab" data-step="1" aria-selected="false">Optical response</button></li>
+            <li><button type="button" role="tab" data-step="2" aria-selected="false">Hyperspectral imaging + XRF</button></li>
+            <li><button type="button" role="tab" data-step="3" aria-selected="false">Digital certificate</button></li>
+          </ol>
+          <article class="cert" id="cert" data-step="0" aria-live="polite">
+            <header class="cert__head">
+              <p class="cert__title">Andamooka hard matrix opal</p>
+              <p class="cert__solid"><span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span></p>
+            </header>
+            <dl class="cert__fields">
+              <div data-at="0"><dt>Field</dt><dd>Andamooka, South Australia</dd></div>
+              <div data-at="0"><dt>Visible</dt><dd>Green mosaic and a blue flash, 45° LED</dd></div>
+              <div data-at="1"><dt>Fluorescence</dt><dd>Glows under 365&nbsp;nm UV</dd></div>
+              <div data-at="1"><dt>Afterglow</dt><dd>Keeps glowing once the UV is off</dd></div>
+              <div data-at="2"><dt>Hyperspectral</dt><dd>Spectral signature, in development</dd></div>
+              <div data-at="2"><dt>XRF</dt><dd>About 95% silica, one spot</dd></div>
+              <div data-at="3"><dt>Treated</dt><dd>Yes, to darken the background</dd></div>
+              <div data-at="3"><dt>Record</dt><dd>Readings joined to one stone</dd></div>
+            </dl>
+            <p class="cert__foot">Illustrative. Not an issued certificate.</p>
+          </article>
+          <div class="console" aria-label="Ask the record, coming as the research develops">
+            <p class="console__q">Ask the record about this stone…</p>
+            <p class="console__soon">Coming as the research develops</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="uvset" id="opal-level" data-stage="uvphotos" aria-label="The opal level under 275 nm UV">
-      <div class="wrap">
-        <div class="uvset__grid">
-          <figure class="uvset__lead"><img src="/media/opal-level-275-2-cut.webp" width="1500" height="992" loading="lazy" alt="Opal-level material glowing red and orange under 275 nm ultraviolet light, with small blue flecks" /></figure>
-          <figure class="uvset__side"><img src="/media/opal-level-275-1-cut.webp" width="1500" height="757" loading="lazy" alt="A seam of opal-level material glowing orange under 275 nm ultraviolet light, with blue-grey rock around it" /></figure>
-          <figure class="uvset__side"><img src="/media/opal-level-275-3-cut.webp" width="1500" height="1056" loading="lazy" alt="A broken face of opal-level material glowing red-orange under 275 nm ultraviolet light" /></figure>
-        </div>
-        <p class="uvset__cap"><span>The opal level under 275 nm UV.</span> Opal-level material from the field, not the stone on this page.</p>
-      </div>
-    </section>
-
-
-    <section class="path" id="same-path" data-stage="uvphotos" aria-labelledby="path-t">
-      <div class="wrap">
-        <div class="path__copy">
-          <h2 class="title" id="path-t">Following <em>the same path.</em></h2>
-          <p class="lead">We’ve found uranium following the same fluid pathways as the opal. It glows bright green under shortwave UV, and more faintly under longwave. It isn’t the opal glowing.</p>
-          <p class="body">This is part of why our imaging gives cause for further research, in opal exploration and in adjacent materials.</p>
-        </div>
-        <div class="path__grid">
-          <figure>
-            <img src="/media/u-stone-normal-cut.webp" width="1125" height="1500" loading="lazy" alt="A uranium-bearing stone from the field, photographed in normal light" />
-            <figcaption>In normal light</figcaption>
-          </figure>
-          <figure>
-            <img src="/media/u-stone-365nm-cut.webp" width="1125" height="1500" loading="lazy" alt="The same stone glowing a duller green under 365 nanometre ultraviolet light" />
-            <figcaption>Under 365 nm UV</figcaption>
-          </figure>
-          <figure>
-            <img src="/media/u-stone-275nm-cut.webp" width="1070" height="1427" loading="lazy" alt="The same stone glowing bright green under 275 nanometre ultraviolet light" />
-            <figcaption>Under 275 nm UV. Uranium measured at 229 ppm by portable XRF.</figcaption>
-          </figure>
-        </div>
-        <p class="uvset__cap">A uranium-bearing stone from the field, not the stone on this page.</p>
-      </div>
-    </section>
-
-    <section class="chapter chapter--left chapter--uv" id="afterglow" data-stage="phos" aria-labelledby="phos-t">
+    <section class="chapter chapter--left chapter--wide" id="story" data-stage="treat" data-act="authenticate" aria-labelledby="story-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <h2 class="title" id="phos-t">Torch off. <em>The afterglow.</em></h2>
-          <p class="lead">A 365 nm UV torch excites this stone, and it fluoresces while the torch is on. Switch the torch off and it keeps glowing. That is phosphorescence.</p>
-          <p class="body">This stone glows green right across its face, and the colour and how long it lasts are part of its signature.</p>
-          <div class="pair media-pair" data-media-pair hidden>
-            <figure class="photo-card media-slot" data-media="ledPhoto"><img alt="The real opal, photographed under LED light at 45 degrees" width="312" height="199" /><figcaption>The real opal</figcaption></figure>
-            <figure class="photo-card photo-card--glow media-slot" data-media="afterglowPhoto"><img alt="The same stone phosphorescing, 5 seconds after the 365 nm UV torch is switched off" width="314" height="208" /><figcaption>Afterglow, 5 seconds after the 365&nbsp;nm UV torch is switched&nbsp;off</figcaption></figure>
+          <h2 class="title" id="story-t">Part of <em>its story.</em></h2>
+          <p class="lead">This stone is treated. Andamooka matrix opal is porous, and treating it darkens the background so the colour within stands out. Its glow under UV was there before treatment, a property of the stone itself. Treatment doesn’t make it a different gem or a lesser one. It’s part of this stone’s history, and knowing that history is what provenance is about. A treated matrix opal should always be sold as exactly that, never as black opal.</p>
+          <ol class="seq" aria-label="One stone, four moments">
+            <li><figure><img src="/media/trap-1-as-found.webp" width="800" height="1000" loading="lazy" alt="A pale trapezoid-shaped matrix opal held in the hand, with green and gold pinfire" /><figcaption><span>1</span>As found</figcaption></figure></li>
+            <li><figure><img src="/media/trap-2-after.webp" width="800" height="1000" loading="lazy" alt="The same trapezoid stone after treatment to darken the background, its green and gold colour standing out" /><figcaption><span>2</span>After treatment</figcaption></figure></li>
+            <li><figure><img src="/media/trap-3-uv-on.webp" width="640" height="800" loading="lazy" alt="The same stone glowing deep blue under UV light, before treatment" /><figcaption><span>3</span>UV on, before treatment</figcaption></figure></li>
+            <li><figure><img src="/media/trap-4-afterglow.webp" width="640" height="800" loading="lazy" alt="The same stone glowing pale blue in the dark after the UV light was switched off" /><figcaption><span>4</span>Lights off, afterglow</figcaption></figure></li>
+          </ol>
+          <div class="ba" id="ba" style="--ba:50%">
+            <img class="ba__after" src="/media/trap-2-after.webp" width="800" height="1000" loading="lazy" alt="After treatment" />
+            <img class="ba__before" src="/media/trap-1-as-found.webp" width="800" height="1000" loading="lazy" alt="As found" />
+            <span class="ba__line" aria-hidden="true"></span>
+            <span class="ba__tag ba__tag--l" aria-hidden="true">As found</span><span class="ba__tag ba__tag--r" aria-hidden="true">After treatment</span>
+            <input class="ba__range" id="ba-range" type="range" min="0" max="100" value="50" aria-label="Compare as found and after treatment" />
           </div>
-          <p class="note note--real" data-real hidden>Real photographs of this stone, recorded with SolOptics in SolLab under controlled, repeatable conditions: the opal in LED light at 45°, then its afterglow after the UV torch. The glow on the <span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span> is shaded to match.</p>
-          <figure class="media-slot" data-media="afterglowVideo" hidden><video muted playsinline loop preload="none" aria-label="This stone’s afterglow after the 365 nm UV torch is switched off"></video><figcaption>The afterglow, after the 365 nm UV torch is switched off.</figcaption></figure>
-          <button class="btn btn--text" id="replay-glow" type="button">Switch the UV torch on and off again</button>
-          <p class="note" data-visualisation>Visualisation. Real afterglow footage of this stone is on its way.</p>
+          <details class="deeper">
+            <summary>Go deeper: <em>this stone’s XRF</em></summary>
+            <div class="deeper__body">
+              <table class="xtable">
+                <caption>The trapezoid stone, one spot, three beams, 90 seconds</caption>
+                <tbody>
+                  <tr><th scope="row">Si</th><td>47.09%</td><td></td></tr>
+                  <tr><th scope="row">Al</th><td>1.172%</td><td></td></tr>
+                  <tr><th scope="row">S</th><td>2,870 ppm</td><td>the stone’s own chemistry</td></tr>
+                  <tr><th scope="row">Fe</th><td>1,827 ppm</td><td></td></tr>
+                  <tr><th scope="row">K</th><td>1,657 ppm</td><td></td></tr>
+                  <tr><th scope="row">Ca</th><td>1,372 ppm</td><td></td></tr>
+                  <tr><th scope="row">Ti</th><td>410 ppm</td><td>± 210</td></tr>
+                  <tr><th scope="row">Ba</th><td>394 ppm</td><td></td></tr>
+                  <tr><th scope="row">LE</th><td>50.78%</td><td>light elements, mostly the oxygen in silica</td></tr>
+                </tbody>
+              </table>
+              <p class="xline">XRF reading taken before treatment. One spot, portable XRF.</p>
+              <p>Because the reading came first, the sulfur here is natural to the stone. Iron is known to dim opal’s glow above about 1,000&nbsp;ppm (Gaillou 2008). This stone carries more than that, and it still glowed.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- WORKING THEORIES -->
-    <section class="chapter chapter--left chapter--wide" id="theories" data-stage="theory" aria-labelledby="theories-t">
+    <section class="chapter chapter--left chapter--wide" id="theories" data-stage="theory" data-act="authenticate" aria-labelledby="theories-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
           <h2 class="title" id="theories-t">What we think <em>we’re seeing.</em></h2>
-          <p class="lead">Working theories, not findings. Each is an open question we are testing with our scientific partner TeraGlo and our research collaborators.</p>
-          <div class="theories">
-            <article class="theory">
-              <h3>Red below the opal: an exploration clue?</h3>
-              <p>Under shortwave UV, at 254 nm and 275 nm, material in the opal level fluoresces red. It sits below the opal, and only where opal occurs. If that holds up, it could become an indicator for opal exploration, and a way to read the materials beside it. For now it is a working theory from our imaging, fluorescence and portable XRF.</p>
-              <p class="theory__test">What would confirm it: systematic imaging across more sites, portable XRF and emission spectra of the fluorescing layer, and showing that it is absent where there is no opal.</p>
-            </article>
-            <article class="theory">
-              <h3>On the same path</h3>
-              <p>Our working theory is that the uranium travelled with the same silica-rich fluids that formed the opal.</p>
-              <p class="theory__test">What would confirm it: mapping uranium against opal across more samples, and dating or chemistry that links the two.</p>
-            </article>
-            <article class="theory">
-              <h3>Light that lingers</h3>
-              <p>Switch the 365 nm UV torch off and this stone keeps glowing green, across both opal and host rock. Afterglow is known in some opals, usually yellow-green to white and sometimes lasting tens of seconds. We think its colour and how quickly it fades may help tell one stone from another.</p>
-              <p class="theory__test">What would confirm it: timed afterglow measurements, repeated under the same conditions, that separate this stone from others, and a spectrum showing what the green is.</p>
-            </article>
-            <article class="theory">
-              <h3>Born on a reef?</h3>
-              <p>Our theory from the field is that hard matrix began as limestone built in lively, shallow water, a reef or a beach, while rainbow matrix comes from quieter water where sediment settled. Part of this has support: a 1984 state study found Andamooka matrix opal to be replaced limestone, with ooliths, grains that usually grow in agitated shallow seas, matching the Cambrian Andamooka Limestone, which holds traces of early reef-builders. The twist is time: that limestone is over 500 million years old, and was later broken into boulders and carried into the much younger Cretaceous sea before silica replaced it.</p>
-              <p class="theory__test">What would confirm it: thin sections of this stone showing ooliths or fossil fragments, compared with grain size and sorting in rainbow matrix.</p>
-            </article>
-          </div>
+          <p class="lead">Working theories, not findings. Each is an open question we are testing with our scientific partner TeraGlo.</p>
+          <details class="deeper">
+            <summary>Go deeper: <em>red below the opal</em></summary>
+            <div class="deeper__body"><p>Under shortwave UV, material in the opal level fluoresces red, below the opal and only where opal occurs. It could become an indicator for exploration. For now it is a working theory from our imaging, fluorescence and portable XRF.</p></div>
+          </details>
+          <details class="deeper">
+            <summary>Go deeper: <em>on the same path</em></summary>
+            <div class="deeper__body"><p>In a separate field stone, uranium (229&nbsp;ppm, one spot) glows green. We think it travelled along the same fluid pathways as the opal. The opal’s glow is not from uranium.</p></div>
+          </details>
+          <details class="deeper">
+            <summary>Go deeper: <em>born on a reef?</em></summary>
+            <div class="deeper__body"><p>Our theory from the field is that hard matrix began as limestone built in lively, shallow water, while rainbow matrix comes from quieter water. Part of this has support: Andamooka matrix opal is silicified limestone with ooliths (Keeling 1984). The twist is time: that limestone is far older than the sea that later buried it.</p></div>
+          </details>
+          <details class="deeper">
+            <summary>Go deeper: <em>references</em></summary>
+            <div class="deeper__body">
+              <ul class="refs">
+                <li><b>Vigier 2025.</b> Opal’s blue glow and defects in the silica itself.</li>
+                <li><b>Gaillou 2008.</b> Opal chemistry, and iron dimming opal’s glow.</li>
+                <li><b>Hennebois 2017.</b> Afterglow in Australian opal, lasting tens of seconds.</li>
+                <li><b>Keeling 1984.</b> Andamooka matrix opal as silicified limestone.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- LEDGER + PARTNER -->
-    <section class="chapter chapter--left" id="ledger" data-stage="ledger" aria-labelledby="ledger-t">
+    <section class="chapter chapter--left" id="ledger" data-stage="ledger" data-act="authenticate" aria-labelledby="ledger-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <h2 class="title" id="ledger-t">A spectral fingerprint, <em>locked to a ledger.</em></h2>
-          <p class="lead">With our scientific partner TeraGlo, we are creating immutable spectral fingerprints for opal, locked to a ledger.</p>
-          <ol class="sequence" aria-label="One stone, several readings">
-            <li>Visible specimen</li><li><span class="solid"><span class="solid__sol">SOL</span><span class="solid__id">ID</span></span></li><li>Hyperspectral and XRF</li><li>UV fluorescence and afterglow</li><li>Spectral fingerprint</li>
-          </ol>
-          <p class="body">Together, these readings describe one stone. Work like this may support future provenance and digital certification for opal.</p>
+          <h2 class="title" id="ledger-t">A spectral fingerprint, <em>with TeraGlo.</em></h2>
+          <p class="lead">With our scientific partner TeraGlo, we are working towards spectral fingerprints for opal: one stone, read in many kinds of light, kept as one record.</p>
           <a class="partner" href="https://www.teraglo.io/" target="_blank" rel="noopener">
             <img src="/media/teraglo-logo.png" alt="TeraGlo" width="428" height="200" />
             <span><em>Scientific partner</em> TeraGlo, spectral identification</span>
@@ -348,14 +515,13 @@
       </div>
     </section>
 
-    <section class="chapter chapter--right chapter--cta" id="contact" data-stage="cta" aria-labelledby="cta-t">
+    <section class="chapter chapter--right chapter--cta" id="contact" data-stage="cta" data-act="authenticate" aria-labelledby="cta-t">
       <div class="wrap chapter__grid">
         <div class="chapter__copy">
-          <img class="closing-logo" src="/media/app-logo.svg" alt="The Australian Provenance Project" width="190" height="90" />
-          <h2 class="title title--lg" id="cta-t">Bring a stone <em>into the record.</em></h2>
-          <p class="lead">Collectors, miners, museums and technology partners: we would like to hear from you.</p>
+          <img class="closing-logo" src="/media/app-logo-new.webp" alt="The Australian Provenance Project" width="962" height="338" />
+          <h2 class="title title--lg" id="cta-t">Every place <em>has a story.</em></h2>
+          <p class="lead">Andamooka’s is written in rock, water and light, over millions of years, and in the people who have dug there since the 1930s. If you are curious about it, we’d love to hear from you.</p>
           <div class="actions">
-            <a class="btn btn--solid" href="mailto:info@australianprovenanceproject.com.au?subject=Partnership%20enquiry">Partnership enquiry</a>
             <a class="btn btn--text" href="mailto:info@australianprovenanceproject.com.au">info@australianprovenanceproject.com.au</a>
           </div>
         </div>
@@ -363,10 +529,16 @@
     </section>
   </main>
 
+  <nav class="rail rail--m" id="rail-m" aria-label="Chapters">
+    <a href="#explore" data-act="explore">Explore</a>
+    <a href="#recover" data-act="recover">Recover</a>
+    <a href="#authenticate" data-act="authenticate">Authenticate</a>
+  </nav>
+
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
       <a class="footer-brand" href="#top">
-        <img class="footer-brand__logo" src="/media/app-logo.svg" alt="The Australian Provenance Project" width="232" height="110" />
+        <img class="footer-brand__logo" src="/media/app-logo-new.webp" alt="The Australian Provenance Project" width="962" height="338" />
       </a>
       <div class="site-footer__meta">
         <span>© <span id="year">2026</span> Australian Provenance Project</span>
@@ -383,7 +555,7 @@
       <span class="palette__esc">Esc to close</span>
     </div>
     <ul class="palette__list" id="palette-list" role="listbox" aria-label="Results"></ul>
-    <div class="palette__foot"><span>Arrow keys to move, Enter to choose.</span><span>One real stone, every kind of light.</span></div>
+    <div class="palette__foot"><span>Arrow keys to move, Enter to choose.</span><span>One stone, every kind of light.</span></div>
   </dialog>
 
   <script type="module" src="/src/main.js"></script>

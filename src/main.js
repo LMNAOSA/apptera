@@ -7,7 +7,8 @@ import Lenis from 'lenis';
 import { applyOpalShader, createOpalUniforms, HERO_POSE_DEG, KEY_LIGHT_INTENSITY, OPAL_FLASH_GAIN } from './opalTwinShader.js';
 import { TWIN, VIEWS, MEDIA, GREEN_LOCAL, BLUE_LOCAL } from './twin.js';
 import { initSpheres } from './spheres.js';
-import { initSponge } from './sponge.js';
+import { initCut } from './cut.js';
+import { initOrder } from './order.js';
 import { createMicroscope, scaleBar } from './microscope.js';
 
 const params = new URLSearchParams(location.search);
@@ -50,12 +51,12 @@ const state = {
   yawDrag: 0, yawVel: 0, dragging: false,
   view: null, viewYaw: 0, viewLamp: null,
   scroll: 0, scrollSmooth: 0,
-  px: 0.2, py: 0, dist: 7.2, wire: 0, scan: 0, uv: 0, uvTarget: 0, hyper: 0, phosMode: 0, treat: 0, lit: 1, flash: 0, lastY: 0, edgeP: 0, phosT0: 0, band: 0.25,
+  px: 0.2, py: 0, dist: 7.2, wire: 0, xrfK: 0, uv: 0, uvTarget: 0, hyper: 0, phosMode: 0, treat: 0, lit: 1, flash: 0, lastY: 0, edgeP: 0, phosT0: 0, band: 0.25, cutP: 0, light: 'day', dayK: 1, ledK: 0, userLamp: { az: 30, el: 45 }, model: null,
   target: null, entered: false, ready: false, reveal: 0,
   loupe: { on: finePointer, x: 0, y: 0, active: 0, hit: new THREE.Vector3(), visible: false },
 };
 let spillPool;
-let scene, camera, keyLight, ambient, spill, plinth, pivot, heroGroup, stoneRoot, wireLines, wirePick, scanRing, blob, baseY = -0.7;
+let scene, camera, keyLight, ambient, spill, plinth, pivot, heroGroup, stoneRoot, wireLines, wirePick, xrfRing, blade, blob, baseY = -0.7;
 const stoneMaterials = [];
 
 if (webglOK) {
@@ -110,15 +111,30 @@ if (webglOK) {
   scene.add(spillPool);
 
   pivot = new THREE.Group();        // turntable (world Y)
-  heroGroup = new THREE.Group();    // Lee's fitted opening pose
+  heroGroup = new THREE.Group();    // fitted opening pose
   heroGroup.rotation.set(THREE.MathUtils.degToRad(HERO_POSE_DEG.pitch), THREE.MathUtils.degToRad(HERO_POSE_DEG.yaw), THREE.MathUtils.degToRad(HERO_POSE_DEG.roll));
   pivot.add(heroGroup);
   scene.add(pivot);
 
-  // XRF scan ring
-  scanRing = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.004, 6, 160), new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  scanRing.rotation.x = Math.PI / 2;
-  scene.add(scanRing);
+  // XRF ring
+  xrfRing = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.004, 6, 160), new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  xrfRing.rotation.x = Math.PI / 2;
+  scene.add(xrfRing);
+
+  // "Recover": a cutting blade that passes through the stone as you scroll
+  blade = new THREE.Group();
+  const bladeDisc = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, metalness: 0.92, roughness: 0.32, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false });
+  bladeDisc.add(new THREE.Mesh(new THREE.CircleGeometry(1.55, 120), steel));
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xe4cc95, metalness: 1, roughness: 0.25, transparent: true, opacity: 0.9 });
+  bladeDisc.add(new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.018, 8, 160), rimMat));
+  const teeth = new THREE.Group();
+  for (let i = 0; i < 48; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 3), rimMat); const a = (i / 48) * Math.PI * 2; t.position.set(Math.cos(a) * 1.59, Math.sin(a) * 1.59, 0); t.rotation.z = a - Math.PI / 2; teeth.add(t); }
+  bladeDisc.add(teeth);
+  bladeDisc.add(new THREE.Mesh(new THREE.CircleGeometry(0.22, 48), new THREE.MeshStandardMaterial({ color: 0x2a2620, metalness: 0.8, roughness: 0.4, side: THREE.DoubleSide })));
+  blade.add(bladeDisc); blade.userData.disc = bladeDisc; blade.userData.mats = [steel, rimMat];
+  blade.rotation.y = 1.05; blade.visible = false;
+  scene.add(blade);
 
   layoutStage();
   loadTwin();
@@ -163,7 +179,7 @@ function radialTexture(stops) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-// ---------------- loading Lee's twin ----------------
+// ---------------- loading the stone ----------------
 function loadTwin() {
   const draco = new DRACOLoader();
   draco.setDecoderPath(import.meta.env.BASE_URL + 'draco/');
@@ -195,8 +211,7 @@ function loadTwin() {
     root.traverse((child) => {
       if (!child.isMesh) return;
       const old = child.material;
-      // Lee's viewer rebuilds the scan material as a clean PBR material and patches it;
-      // here it is a physical material so it can carry a thin polished clearcoat.
+      // The stone's material is rebuilt as a clean physical material so it can carry a thin polished clearcoat.
       const m = new THREE.MeshPhysicalMaterial({
         color: old.color ? old.color.clone() : new THREE.Color(0xffffff),
         map: old.map || null, normalMap: old.normalMap || null,
@@ -222,7 +237,7 @@ function loadTwin() {
     state.ready = true;
     document.body.classList.add('twin-ready');
   }, (e) => { if (e.total) { prog.model = Math.min(0.99, e.loaded / e.total); report(); } },
-  (err) => { console.error(err); setLoadState(1, 'The scan could not be loaded.'); });
+  (err) => { console.error(err); setLoadState(1, 'The stone could not be loaded.'); });
 }
 let stoneHeight = 1.4;
 
@@ -329,12 +344,20 @@ const STAGES = {
   colour: { side: 1, py: 0.06, dist: 12.5, yaw: 0.12, lampAz: 18, lampEl: 52 },
   // v5.8: lit as the real photograph beside it was taken: one light at 45°, turned to the green face
   solid: { side: -1, py: 0.06, dist: 9.6, yaw: -0.2, lampAz: 0, lampEl: 45 },
-  hyper: { side: 1, py: 0.06, dist: 10.0, yaw: -0.15, lampAz: -20, lampEl: 58, hyper: 1, scan: 1 },
+  hyper: { side: 1, py: 0.06, dist: 10.0, yaw: -0.15, lampAz: -20, lampEl: 58, hyper: 1, xrfK: 1 },
   uv: { side: -1, py: 0.06, dist: 10.0, yaw: 0.2, lampAz: 30, lampEl: 49 },
   uvphotos: { side: 1, py: 0.06, dist: 10.6, yaw: 0.1, lampAz: 30, lampEl: 49 },
   phos: { side: 1, py: 0.06, dist: 10.0, yaw: 0.2, lampAz: 30, lampEl: 49, uv: 1, phos: 1 },
   edge: { side: 1, py: 0.06, dist: 9.2, yaw: 0, lampAz: 38, lampEl: 34, lit: 1.0, spin: 1 },
   theory: { side: 1, py: 0.06, dist: 12.5, yaw: 0.4, lampAz: 40, lampEl: 46 },
+  // v6 chapters
+  cut: { side: 1, py: 0.06, dist: 9.8, yaw: 0.25, lampAz: 38, lampEl: 40, cut: 1 },
+  dive: { side: -1, py: 0.06, dist: 9.6, yaw: -0.2, lampAz: 0, lampEl: 45 },
+  light: { side: -1, py: 0.06, dist: 9.4, yaw: -0.1, lampAz: 30, lampEl: 45, userLamp: 1 },
+  order: { side: 1, py: 0.06, dist: 12.0, yaw: 0.2, lampAz: 24, lampEl: 50 },
+  models: { side: 1, py: 0.06, dist: 10.4, yaw: -0.2, lampAz: 0, lampEl: 45 },
+  cert: { side: 1, py: 0.06, dist: 11.2, yaw: 0.05, lampAz: 26, lampEl: 50 },
+  treat: { side: 1, py: 0.06, dist: 11.6, yaw: 0.3, lampAz: 30, lampEl: 46 },
   ledger: { side: 1, py: 0.06, dist: 10.6, yaw: 0.05, lampAz: 26, lampEl: 50 },
   cta: { side: -1, py: 0.06, dist: 10.6, yaw: -0.6, lampAz: -40, lampEl: 38 },
 };
@@ -351,17 +374,23 @@ function updateStage() {
     if (d < bestD) { bestD = d; best = s; }
   }
   currentKey = best?.dataset.stage || 'hero';
-  const ed = document.getElementById('edges');
-  if (ed) { const r = ed.getBoundingClientRect(); state.edgeP = Math.min(1, Math.max(0, (vh - r.top) / (r.height + vh))); }
+  const cs = document.getElementById('cut');
+  if (cs) { const r = cs.getBoundingClientRect(); state.cutP = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.2))); }
+  const act = best?.dataset.act || null;
+  if (act !== state.act) { state.act = act; document.querySelectorAll('.rail a').forEach((a) => a.classList.toggle('is-on', a.dataset.act === act)); }
   state.scroll = scrollY / Math.max(1, document.documentElement.scrollHeight - vh);
 }
 addEventListener('scroll', updateStage, { passive: true });
 updateStage();
 
 function targetFor(key) {
-  const t = { wire: 0, scan: 0, uv: 0, hyper: 0, phos: 0, treat: 0, lit: 1, ...STAGES[key] };
+  const t = { wire: 0, xrfK: 0, uv: 0, hyper: 0, phos: 0, treat: 0, lit: 1, cut: 0, ...STAGES[key] };
+  if (t.userLamp) { t.lampAz = state.userLamp.az; t.lampEl = state.userLamp.el; }
+  // "Authenticate": the chosen way of seeing
+  if (key === 'models' && state.model === 'hyper') { t.hyper = 1; t.xrfK = 1; }
+  // light buttons: the 45° LED matches the photograph of this stone (one light at 45°, turned to the green face)
+  if (state.light === 'led' && !t.userLamp) { t.lampAz = 0; t.lampEl = 45; if (key === 'hero' || key === 'models') t.yaw = -0.2; }
   // hard matrix demo: scrolling through the chapter turns an edge past the lamp
-  if (t.spin) t.yaw = reduced ? 0.5 : -1.35 + state.edgeP * 2.7;
   // keep the stone inside the centred frame: a quarter of the frame width from centre
   const w = innerWidth, frame = Math.min(1240, w) - 2 * Math.min(64, Math.max(20, w * 0.04));
   t.px = (t.side * frame * 0.26) / w;
@@ -469,7 +498,7 @@ for (const fig of document.querySelectorAll('.media-slot')) {
 for (const pair of document.querySelectorAll('[data-media-pair]')) {
   if ([...pair.querySelectorAll('.media-slot')].every((f) => MEDIA[f.dataset.media])) pair.hidden = false;
 }
-document.getElementById('replay-glow')?.addEventListener('click', () => { setTorch(true); setTimeout(() => setTorch(false), reduced ? 900 : 2200); });
+document.getElementById('replay-glow')?.addEventListener('click', () => { setLight('uv'); setTimeout(() => setLight('glow'), reduced ? 900 : 2200); });
 
 // ---------------- loupe ----------------
 const loupeEl = document.getElementById('loupe');
@@ -525,11 +554,12 @@ function renderLoupe() {
 }
 
 // ---------------- render loop ----------------
+const DT_CAP = params.has('stills') ? 4 : 0.25;   // stills: slow software renderers settle in a few frames
 const tmpV = new THREE.Vector3();
 let last = performance.now(), time = 0;
 const look = new THREE.Vector3();
 function frame(now = performance.now()) {
-  const dt = Math.min((now - last) / 1000, 0.25); last = now; time += dt;
+  const dt = Math.min((now - last) / 1000, DT_CAP); last = now; time += dt;
   lenis?.raf(now);
   if (webglOK) {
     updateStage();
@@ -538,10 +568,13 @@ function frame(now = performance.now()) {
     const k = reduced ? 1e6 : 2.6;   // shared response for camera, lamp and turntable
     state.scrollSmooth = damp(state.scrollSmooth, state.scroll, reduced ? 1e6 : 4, dt);
     state.px = damp(state.px, T.px, k, dt); state.py = damp(state.py, T.py, k, dt); state.dist = damp(state.dist, T.dist, k, dt);
-    state.wire = damp(state.wire, T.wire, k, dt); state.scan = damp(state.scan, T.scan, k, dt);
+    state.wire = damp(state.wire, T.wire, k, dt); state.xrfK = damp(state.xrfK, T.xrfK, k, dt);
     state.uvTarget = T.uv; state.hyper = damp(state.hyper, T.hyper, reduced ? 1e6 : 2.4, dt);
     state.phosMode = damp(state.phosMode, T.phos, reduced ? 1e6 : 4, dt); state.treat = damp(state.treat, T.treat, reduced ? 1e6 : 1.6, dt);
     state.lit = damp(state.lit, T.lit, reduced ? 1e6 : 2.2, dt);
+    state.cut = damp(state.cut ?? 0, T.cut, reduced ? 1e6 : 3, dt);
+    state.dayK = damp(state.dayK, state.light === 'day' ? 1 : 0, reduced ? 1e6 : 3, dt);
+    state.ledK = damp(state.ledK, state.light === 'led' ? 1 : 0, reduced ? 1e6 : 3, dt);
     // SOLID wordmark: a faint opal flash that follows scroll speed
     if (!reduced) {
       const sy = scrollY, v = Math.abs(sy - state.lastY) / Math.max(dt, 1 / 120); state.lastY = sy;
@@ -581,12 +614,14 @@ function frame(now = performance.now()) {
     keyLight.target.position.set(0, baseY + stoneHeight * 0.5, 0);
     updateTorch(dt);
     const tk = torch.mode;
-    keyLight.intensity = KEY_LIGHT_INTENSITY * (0.45 + 0.55 * state.lit) * (1 - uvK * (0.82 + 0.18 * state.phosMode)) * (1 - 0.9 * tk);
+    // Daylight: a broad, soft room light; 45° LED: one hard light in a darker room, as photographed
+    const lightMix = (1 - 0.12 * state.dayK) * (1 + 0.12 * state.ledK);
+    keyLight.intensity = KEY_LIGHT_INTENSITY * lightMix * (0.45 + 0.55 * state.lit) * (1 - uvK * (0.82 + 0.18 * state.phosMode)) * (1 - 0.9 * tk);
     keyLight.color.setRGB(1 - uvK * 0.55, 0.98 - uvK * 0.75, 0.96 + uvK * 0.04);
     U.keyLightDir.value.copy(L);
     U.keyLightStrength.value = (1 - uvK) * state.lit * (state.ready ? 1 : 0);
     U.uv.value = uvK;
-    scene.environmentIntensity = 0.38 * (0.5 + 0.5 * state.lit) * (1 - uvK * 0.9) * (1 - 0.9 * tk);
+    scene.environmentIntensity = 0.38 * (1 + 0.55 * state.dayK - 0.45 * state.ledK) * (0.5 + 0.5 * state.lit) * (1 - uvK * 0.9) * (1 - 0.9 * tk);
     scene.background.copy(BG).lerp(BG_UV, Math.max(uvK * (1 - 0.6 * state.phosMode), tk * 0.8)); scene.fog.color.copy(scene.background);
     scene.fog.near = state.dist + 1.2; scene.fog.far = state.dist + 7.5; // fog only swallows the far edge of the plinth
     maskMesh.material.uniforms.uCol.value.copy(scene.background);
@@ -603,7 +638,7 @@ function frame(now = performance.now()) {
     if (!smallScreen()) { const vx = (0.5 + state.px) * 100; if (Math.abs(vx - (state.vx ?? -1)) > 0.05) { state.vx = vx; viewerEl.style.left = vx.toFixed(2) + '%'; } }
     else if (state.vx !== undefined) { state.vx = undefined; viewerEl.style.left = ''; }
 
-    // flash estimate from Lee's representative domain normals → coloured spill on the plinth
+    // flash estimate from representative domain normals → coloured spill on the plinth
     const V = tmpV.copy(camera.position).sub(look).normalize();
     const g = flashFor(gLocal, pivot.rotation.y, L, V) / OPAL_FLASH_GAIN, b = flashFor(bLocal, pivot.rotation.y, L, V) / OPAL_FLASH_GAIN;
     spill.color.setRGB(0.15 * g + 0.25 * b + 0.3 * uvK, 0.95 * g + 0.45 * b + 0.9 * uvK, 0.45 * g + 1.0 * b + 0.55 * uvK);
@@ -612,9 +647,19 @@ function frame(now = performance.now()) {
     spillPool.material.opacity = state.ready ? Math.min(0.55, (g + b) * 0.7 + uvK * 0.35 + 0.08) * Math.min(1, state.lit * 2.4) * (1 - tk) : 0;
 
     if (wireLines) { wireLines.material.opacity = state.wire * 0.32; wireLines.visible = state.wire > 0.01; }
-    scanRing.material.opacity = state.scan * 0.9; scanRing.visible = state.scan > 0.01;
-    scanRing.position.y = focusY + Math.sin(time * 1.2) * stoneHeight * 0.42;
-    scanRing.scale.set(1.32, 0.78, 1);
+    xrfRing.material.opacity = state.xrfK * 0.9; xrfRing.visible = state.xrfK > 0.01;
+    xrfRing.position.y = focusY + Math.sin(time * 1.2) * stoneHeight * 0.42;
+    xrfRing.scale.set(1.32, 0.78, 1);
+    if (blade) {
+      const on = state.cut > 0.01; blade.visible = on;
+      if (on) {
+        const p = reduced ? 0.5 : state.cutP;
+        const n = new THREE.Vector3(Math.sin(blade.rotation.y), 0, Math.cos(blade.rotation.y));
+        blade.position.set(0, focusY + 1.05, 0).addScaledVector(n, -2.6 + p * 5.2);
+        if (!reduced) blade.userData.disc.rotation.z -= dt * 5;
+        blade.userData.mats[0].opacity = 0.62 * state.cut; blade.userData.mats[1].opacity = 0.9 * state.cut;
+      }
+    }
 
     renderer.autoClear = true;
     const semA = micro.alpha;
@@ -670,14 +715,17 @@ const dlg = document.getElementById('palette');
 const input = document.getElementById('palette-input');
 const list = document.getElementById('palette-list');
 const SECTIONS = [
-  ['top', 'Opening', 'A new era of opal discovery'], ['raw-deal', 'Matrix has had a raw deal', 'A new layer of value'], ['provenance', 'Provenance in Andamooka', 'Why it matters'],
-  ['matrix', 'Matrix opal', 'Hard matrix and rainbow matrix'],
-  ['colour', 'How opal makes colour', 'Silica spheres'],
-  ['read', 'The SOLID', 'A twin of a real opal'], ['hyperspectral', 'Hyperspectral and XRF', 'Colour beyond colour'],
-  ['uv', 'Under UV', 'The opal level answers back'], ['opal-level', 'The opal level under 275 nm', 'Real photographs'], ['same-path', 'Following the same path', 'Uranium beside the opal'], ['afterglow', 'Afterglow', 'Phosphorescence, torch off'],
-  ['edges', 'A sponge, and a prism', 'How the two matrices behave'], ['theories', 'Working theories', 'Opal-level fluorescence, uranium, afterglow, reefs'],
-  ['ledger', 'Fingerprint and ledger', 'With TeraGlo'],
-  ['contact', 'Contact', 'info@australianprovenanceproject.com.au'],
+  ['top', 'Opening', 'ERA, Opal under new light'],
+  ['explore', '01 Explore', 'UV fluorescence as a guide to the opal level'], ['provenance', 'Provenance in Andamooka', 'Why it matters'],
+  ['matrix', 'Matrix opal', 'Hard matrix and rainbow matrix'], ['uv', 'The opal level glows red', '275 nm and 254 nm'],
+  ['opal-level', 'The opal level under 275 nm', 'Real photographs'], ['same-path', 'A separate stone: uranium', 'Green under UV, 229 ppm'],
+  ['recover', '02 Recover', 'Portable XRF, UV fluorescence, imaging'], ['cut', 'A blade through the stone', 'Host-rock grains'],
+  ['dive', 'The dive', 'Down to a single sphere, with a scale bar'], ['colour', 'Colour from order', 'Sphere size and colour'],
+  ['light', 'Move the light', 'Drag the lamp'], ['order', 'Order, and potch', 'Disturb the spheres'], ['lingers', 'Light that lingers', 'Phosphorescence'],
+  ['authenticate', '03 Authenticate', 'One stone, multiple models of observation'], ['hyperspectral', 'Hyperspectral and XRF', 'Colour beyond colour'],
+  ['certificate', 'Digital certificate', 'From specimen to certificate'], ['story', 'Part of its story', 'A treated stone, before and after'],
+  ['theories', 'Working theories and references', 'Go deeper'], ['ledger', 'TeraGlo', 'Scientific partner'],
+  ['contact', 'Every place has a story', 'info@australianprovenanceproject.com.au'],
 ];
 let items = [], sel = 0;
 function buildItems(q = '') {
@@ -686,7 +734,7 @@ function buildItems(q = '') {
   const views = VIEWS.map((v) => ({ kind: 'view', v, label: v.label, sub: v.sub })).filter((x) => m(x.label + x.sub));
   const tools = [
     { kind: 'tool', id: 'uv', label: torch.on ? 'Switch the UV torch off' : 'Switch the UV torch on', sub: '365 nm, then watch the afterglow' },
-    { kind: 'tool', id: 'micro', label: 'Look closer', sub: 'Down to the silica spheres that make the colour' },
+    { kind: 'tool', id: 'micro', label: 'Zoom to a sphere', sub: 'Down to the silica spheres that make the colour' },
     ...(finePointer ? [{ kind: 'tool', id: 'loupe', label: state.loupe.on ? 'Hide the loupe' : 'Show the loupe', sub: 'Ten times magnification under the cursor' }] : []),
   ].filter((x) => m(x.label + x.sub));
   const secs = SECTIONS.map(([id, label, sub]) => ({ kind: 'sec', id, label, sub })).filter((x) => m(x.label + x.sub));
@@ -947,7 +995,7 @@ function updateMicroCamera(dt, focusY) {
   // past the macro texture, cross into the illustration
   micro.alpha = smooth01(0.44, 0.62, z);
   const zz = smooth01(0.44, 1.0, z) ** 1;
-  const W0 = cssW() * 55, W1 = 1400;
+  const W0 = cssW() * 55, W1 = Math.max(700, cssW() * 0.75);   // down to a single sphere filling the frame
   const field = W0 * Math.pow(W1 / W0, zz);
   micro.nmPerCss = field / cssW();
   micro.tint = 1 - 0.5 * zz;   // colour reads at domain scale; close up it is mostly the grey of the spheres
@@ -962,5 +1010,99 @@ function updateMicroCamera(dt, focusY) {
 }
 
 initSpheres(reduced);
-initSponge(reduced);
-window.__app = { state, setView, openPalette, VIEWS, torch, micro, setTorch, openMicro, closeMicro, get lenis() { return lenis; } };
+initCut(reduced, () => state.cutP);
+initOrder(reduced);
+
+// ---------------- v6: light buttons (Daylight, 45° LED, 365 nm UV, Afterglow) ----------------
+const lightBtns = { day: document.getElementById('light-day'), led: document.getElementById('light-led'), glow: document.getElementById('light-glow') };
+const uvBy = document.getElementById('uv-by');
+function setLight(mode) {
+  if (mode === 'uv') { state.light = 'uv'; setTorch(true); }
+  else if (mode === 'glow') {
+    // lights off: the stone gives back what the UV put in
+    if (!torch.on) { torch.charge = 1; setTorch(true); }
+    torch.charge = Math.max(torch.charge, 0.85); state.light = 'glow'; glowWatch = performance.now(); setTorch(false);
+    setStatus('Lights off. The afterglow, shaded to match our photograph of this stone.', 6.5);
+  } else { state.light = mode; if (torch.on) setTorch(false); torch.chargeAtOff = 0; torch.glow = 0; setStatus(''); }
+  syncLights();
+}
+function syncLights() {
+  const m = torch.on ? 'uv' : state.light;
+  for (const [k, b] of Object.entries(lightBtns)) b?.setAttribute('aria-pressed', String(k === m));
+  uvBtn?.setAttribute('aria-pressed', String(m === 'uv'));
+  uvBy?.classList.toggle('is-on', m === 'uv');
+}
+for (const [k, b] of Object.entries(lightBtns)) b?.addEventListener('click', () => setLight(k));
+let glowWatch = 0;
+(function watchGlow() {
+  // after the afterglow fades, the room light comes back up
+  const glowing = !torch.on && torch.chargeAtOff * Math.exp(-Math.max(0, performance.now() / 1000 - torch.tOff) / 1.6) > 0.015;
+  if (state.light === 'glow' && !glowing && performance.now() - glowWatch > 1200) { state.light = 'day'; syncLights(); }
+  if (state.light === 'uv' && !torch.on) { state.light = glowing ? 'glow' : 'day'; glowWatch = performance.now(); syncLights(); }
+  if (torch.on && state.light !== 'uv') { state.light = 'uv'; syncLights(); }
+  requestAnimationFrame(watchGlow);
+})();
+
+// ---------------- v6: the dive ----------------
+document.getElementById('dive-start')?.addEventListener('click', () => { if (!micro.open) openMicro(); });
+
+// ---------------- v6: draggable lamp ----------------
+(() => {
+  const pad = document.getElementById('lamp-pad'), dot = document.getElementById('lamp-dot');
+  if (!pad || !dot) return;
+  // the pad is a top-down view of the stone: angle round = lamp azimuth, distance from centre = lower elevation
+  const place = () => {
+    const a = THREE.MathUtils.degToRad(state.userLamp.az), r = (90 - state.userLamp.el) / 80;
+    dot.style.left = (50 + Math.sin(a) * r * 46) + '%'; dot.style.top = (50 + Math.cos(a) * r * 46) + '%';
+    const side = state.userLamp.az < -4 ? `${Math.round(-state.userLamp.az)} degrees left` : state.userLamp.az > 4 ? `${Math.round(state.userLamp.az)} degrees right` : 'in front';
+    pad.setAttribute('aria-valuetext', `Lamp ${side}, ${Math.round(state.userLamp.el)} degrees up`);
+  };
+  const fromEvent = (e) => {
+    const r = pad.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    const d = Math.min(1, Math.hypot(x, y) / 0.46);
+    state.userLamp.az = THREE.MathUtils.radToDeg(Math.atan2(x, y));
+    state.userLamp.el = 90 - d * 80;
+    place();
+  };
+  let drag = null;
+  pad.addEventListener('pointerdown', (e) => { drag = e.pointerId; pad.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); });
+  pad.addEventListener('pointermove', (e) => { if (drag === e.pointerId) fromEvent(e); });
+  const end = (e) => { if (drag === e.pointerId) drag = null; };
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+  pad.addEventListener('keydown', (e) => {
+    const L = state.userLamp;
+    if (e.key === 'ArrowLeft') L.az = Math.max(-170, L.az - 8); else if (e.key === 'ArrowRight') L.az = Math.min(170, L.az + 8);
+    else if (e.key === 'ArrowUp') L.el = Math.min(88, L.el + 5); else if (e.key === 'ArrowDown') L.el = Math.max(10, L.el - 5); else return;
+    e.preventDefault(); place();
+  });
+  place();
+})();
+
+// ---------------- v6: one stone, several ways of seeing ----------------
+document.querySelectorAll('.model').forEach((b) => b.addEventListener('click', () => {
+  const m = b.dataset.model;
+  document.querySelectorAll('.model').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  state.model = m;
+  if (m === 'visible') setLight('led');
+  else if (m === 'lum') { setLight('uv'); setTimeout(() => setLight('glow'), reduced ? 900 : 2400); }
+  else setLight('day');
+}));
+
+// ---------------- v6: certificate strip ----------------
+(() => {
+  const cert = document.getElementById('cert'); const tabs = [...document.querySelectorAll('#cert-strip [data-step]')];
+  if (!cert) return;
+  const go = (i) => { cert.dataset.step = String(i); tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === i)); t.parentElement.classList.toggle('is-done', j <= i); }); };
+  tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+  go(0);
+})();
+
+// ---------------- v6: before and after ----------------
+(() => {
+  const ba = document.getElementById('ba'), r = document.getElementById('ba-range');
+  if (!ba || !r) return;
+  const set = () => ba.style.setProperty('--ba', r.value + '%');
+  r.addEventListener('input', set); set();
+})();
+window.__app = { state, setView, openPalette, VIEWS, torch, micro, setTorch, openMicro, closeMicro, setLight, get lenis() { return lenis; } };

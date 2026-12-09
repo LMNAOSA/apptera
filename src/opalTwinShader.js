@@ -1,4 +1,4 @@
-// Opal optical shader, extracted verbatim from Lee Norman's SOLARIUM / Opal Light Box
+// Opal optical shader, for the SOLID opal material
 // viewer (src/ThreeOpalViewer.tsx, applyOpticalDiffractionShader, restyled package
 // verified 10 Oct 2026). Only the React refs were swapped for a plain shared-uniform
 // object (U). The diagnostic debug modes were left out. A UV-torch visualisation is
@@ -11,7 +11,7 @@ export const OPAL_D_GREEN_NM = 184.0;
 export const OPAL_D_BLUE_NM = 158.0;
 export const OPAL_FLASH_GAIN = 0.80;   // v5.8: restored to the v3/v4 value matched to the LED photograph
 export const KEY_LIGHT_INTENSITY = 2.0;
-// Opening pose fitted to the reference video (degrees, Euler XYZ)
+// Opening pose fitted to photographs of the stone (degrees, Euler XYZ)
 export const HERO_POSE_DEG = { pitch: -10.2, yaw: 9.0, roll: -5.5 };
 // Measured flat front face of the GLB, in its local space
 export const MEASURED_FRONT_LOCAL = new THREE.Vector3(-0.183, -0.215, 0.959).normalize();
@@ -93,7 +93,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
         uniform vec3 uSpecimenFrontLocal;
         uniform vec3 uSpecimenUpLocal;
         uniform int uDebugMode;
-        uniform sampler2D uPreciousOpalMask;   // R green potential, G blue potential (baked from the video)
+        uniform sampler2D uPreciousOpalMask;   // R green potential, G blue potential (baked from photographs)
         uniform sampler2D uDomainMap;          // RGB = opal-layer direction (local space) * 0.5 + 0.5
         uniform bool uHasPreciousOpalMask;
         uniform float uNSilica;
@@ -264,7 +264,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
         }
 
         // =========================================================================
-        // --- DIRECTIVE 16: FORENSIC VIDEO-DERIVED OCCURRENCE MASK ENGINE ---
+        // --- DIRECTIVE 16: PHOTOGRAPH-DERIVED OCCURRENCE MASK ---
         // Defines the physical silica seam path, widths, and geological boundaries
         // completely independent of the GLB albedo texture.
         // =========================================================================
@@ -343,7 +343,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
 
           // -------------------------------------------------------------------------
           // 3. CENTRAL MATRIX EXCLUSION (Dark notch observed between the two domains)
-          // Physical potch/host sandstone notch interrupting upper-central area
+          // Physical potch/host-rock notch interrupting upper-central area
           // -------------------------------------------------------------------------
           vec2 notchPos = vec2(0.05, 0.55);
           float notchDist = length(specimenPos.xy - notchPos);
@@ -423,7 +423,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
           // UNIFIED PRECIOUS OPAL OCCURRENCE & DOMAIN CLASSIFICATION
           // Completely decoupled from the GLB texture albedo green coloration
           if (uHasPreciousOpalMask) {
-            // Baked from the reference video: where, on the real stone, green
+            // Baked from photographs of the stone: where, on the real stone, green
             // (R) and blue/violet (G) play-of-colour was actually seen.
             vec3 flashPotential = opalFilteredPotential(vMapUv);
             // Fine object-space variation restores organic internal detail to the
@@ -470,7 +470,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
           vec3 linearNeutral = vec3(linearLuma * 0.32, linearLuma * 0.30, linearLuma * 0.28);
           if (uDebugMode != 0 && uDebugMode != 1 && uDebugMode != 2) {
             if (uHasPreciousOpalMask) {
-              // DE-BAKE. The scan's texture has the green of the video baked into it
+              // DE-BAKE. The base texture has the green of the photographs baked into it
               // (the photos were taken with the flash on). Keep its light/dark detail,
               // but replace its colour with the real stone's plain warm-grey body, so the
               // only colour left on the stone is the colour the shader makes.
@@ -490,7 +490,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <tonemapping_fragment>',
         `// SPECIMEN-DRIVEN COMPUTATIONAL OPTICAL MODEL (LINEAR RADIANCE INTEGRATION)
-        // Calibrated against physical specimen reference video observations:
+        // Calibrated against physical specimen observations:
         // - Primary face: Broad emerald-to-lime green play-of-colour facet with cyan border shifts
         // - Shoulder bevel: Distinct electric cobalt/violet-blue patch that fires on angled upper edge
         // - Ironstone matrix: Non-diffractive host rock with zero colour bleed
@@ -528,7 +528,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
             // Eliminates all discrete Cartesian polygon/triangle/diamond cell quantisation.
             // Which way do the opal layers face at this point of the stone?
             //  - with the baked images: read straight from the orientation image,
-            //    which was fitted so each patch fires where the video shows it firing
+            //    which was fitted so each patch fires where the photographs show it firing
             //  - without them: the original procedural orientation field
             vec3 localDomainNormal;
             localDomainNormal = opalOrientationField(vOpalLocalPos, vOpalLocalNormal);
@@ -574,7 +574,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
               vec3 spectralBlue = spectralDiffractionRGB(lambdaBlue);
 
               // Flash profile: a broad shoulder plus a sharp core. It fades out over roughly
-              // 25-35 degrees of turning, which is what the video shows. The same function is
+              // 25-35 degrees of turning, which is what the photographs show. The same function is
               // used to bake the orientation image - keep them in step.
               float lobe = 0.15 * pow(cosHalf, 10.0) + 0.30 * pow(cosHalf, 30.0) + 0.55 * pow(cosHalf, 80.0);
               float lobeP = 0.15 * pow(clamp(cosHalf + (cellA - 0.1) * 0.10, 0.0, 1.0), 10.0) + 0.30 * pow(clamp(cosHalf + (cellB + 0.05) * 0.09, 0.0, 1.0), 30.0) + 0.55 * pow(cosHalf, 80.0);
@@ -613,7 +613,7 @@ export function applyOpalShader(mat, U, isOpalSeam = false) {
         }`
       );
 
-      // The scan's material maps describe a shiny, metallic-looking surface. The real
+      // The base material maps describe a shiny, metallic-looking surface. The real
       // stone is a matte, waxy grey ironstone with a soft sheen; the colour is the opal's job.
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <roughnessmap_fragment>',

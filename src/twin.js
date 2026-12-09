@@ -1,4 +1,4 @@
-// Content for the SOLID of Lee Norman's Andamooka hard matrix opal.
+// Content for the SOLID of an Andamooka hard matrix opal.
 // The XRF table is a real one-spot handheld reading of this stone. Hyperspectral imagery remains illustrative.
 export const TWIN = {
   id: 'APP-001',
@@ -8,7 +8,7 @@ export const TWIN = {
     pattern: 'Green mosaic and a blue flash',
     hues: 'Emerald green, cobalt blue',
   },
-  // Real handheld XRF, one spot on this stone (Lee, 7 Dec 2026). Full table: research/xrf-solid-01.json
+  // Real handheld XRF, one spot on this stone (portable XRF)
   xrfIsExample: false,
   xrf: {
     major: [
@@ -39,7 +39,7 @@ export const TWIN = {
 };
 
 // Real media slots. Leave null to show the visualisation; set a path under /media/
-// (e.g. '/media/uv-fluorescence.webp', '/media/afterglow.mp4') to swap in Lee's real imagery.
+// (e.g. '/media/uv-fluorescence.webp', '/media/afterglow.mp4') to swap in real imagery.
 export const MEDIA = {
   // Real photographs of this stone (SolOptics, SolLab). Low-resolution for now; swap for full-size files.
   ledPhoto: '/media/solid-led45-cut.webp',          // LED light at 45 degrees

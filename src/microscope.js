@@ -1,5 +1,5 @@
 // v5.8 "Look closer": an illustration of how opal's silica spheres make colour.
-// Not a micrograph. Drawn in greyscale like a scanning electron microscope image, with a faint tint
+// Not a micrograph. Drawn in greyscale like an electron-microscope image, with a faint tint
 // for the colour each ordered domain diffracts (Bragg: wavelength ≈ 2.37 × sphere diameter for
 // silica spheres, n ≈ 1.45). The mix of blue and green domains comes from the twin's own
 // play-of-colour map at the spot being looked at.
@@ -116,7 +116,7 @@ void main() {
 
   // domain boundaries read as faint seams
   grey *= 0.92 + 0.08 * vn(p / 90.0);
-  // detector noise and a soft falloff, as in a scanned image
+  // detector noise and a soft falloff, as in an electron-microscope image
   grey += (h21(gl_FragCoord.xy + floor(uTime * 24.0)) - 0.5) * 0.07;
   vec2 v = vUv - 0.5;
   grey *= 1.0 - 0.45 * dot(v, v) * 1.6;
