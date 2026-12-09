@@ -1,18 +1,22 @@
-# app-homepage-concept
+# apptera
 
-Vite + Three.js homepage concept for the Australian Provenance Project / Andamooka opal.
+Homepage design concept for the Australian Provenance Project: Andamooka hard matrix opal, its story, and its SOLID.
 
-## Status
+Built with [Vite](https://vitejs.dev/) and [Three.js](https://threejs.org/), with smooth scrolling from Lenis. Type is set in Fraunces and Familjen Grotesk.
 
-Partial source recovered from Vercel deployment `dpl_7SuYBqfnzTr87aockZvQckD16Que` (direct deploy).
+## Getting started
 
-Live: https://app-homepage-concept-j11z9jzex-leemike.vercel.app
+```bash
+npm install      # or: npm ci
+npm run dev      # local dev server
+npm run build    # production build into dist/
+npm run preview  # serve the production build locally
+```
 
-### Recovered
-- package.json
-- vite.config.js
-- src/twin.js (partial)
+## Layout
 
-Large files (main.js, style.css, index.html, shaders, assets) could not be fully retrieved due to API response limits.
-
-Add the remaining source and public assets to complete the project.
+- `index.html`: the page
+- `src/`: page behaviour, styles and the opal light shaders
+- `public/media/`: photographs and logos
+- `public/models/`: the SOLID model and its colour maps
+- `public/draco/`: decoder for the compressed model
