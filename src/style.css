@@ -454,13 +454,20 @@ main .chapter__copy { pointer-events: auto; }
 .media-slot img { max-height: none; object-fit: contain; background: none; }
 .note--real { color: var(--muted); opacity: 1; }
 
-/* sponge illustration */
-.sponge { margin: 28px 0 0; }
-.sponge canvas { display: block; width: 100%; height: 200px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.sponge figcaption, .prism .body { font: 400 15.5px/1.6 var(--sans); color: var(--muted); margin-top: 12px; }
+/* cut faces of the two matrices: still, side by side, no saw */
+.slices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; margin: 26px 0 4px; }
+.slices figure { margin: 0; min-width: 0; }
+.slices canvas { display: block; width: 100%; height: 210px; background: #100e0c; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.slices figcaption { font: 400 15px/1.55 var(--sans); color: var(--muted); margin-top: 12px; }
 .sponge__name { display: block; font: 380 22px/1.2 var(--serif); font-variation-settings: var(--fr-text); color: var(--ink); margin: 0 0 4px; letter-spacing: -.012em; }
-.prism { margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(201,169,106,.55); }
-.prism .body { margin-top: 0; }
+
+/* 254 nm red layer: the photograph, then its real XRF */
+.red254 { min-height: 0; padding: 24px 0 88px; display: block; }
+.red254__copy { max-width: 40rem; }
+.red254__stone { margin: 22px 0 0; }
+.red254__stone img { display: block; width: auto; max-width: 100%; height: auto; max-height: 54vh; object-fit: contain; filter: drop-shadow(0 0 46px rgba(255, 90, 24, .18)); }
+.red254__stone figcaption { margin: 12px 0 0; font: italic 380 16px/1.45 var(--serif); font-variation-settings: var(--fr-text); color: var(--muted); max-width: 36em; }
+.red254 .xrf-slot h3 em { color: #e7b199; }
 
 /* working theories: plain headlines, hairlines, a small test line */
 .theories { margin-top: 30px; }
@@ -475,7 +482,8 @@ main .chapter__copy { pointer-events: auto; }
 @media (max-width: 900px) {
   .pair { grid-template-columns: 1fr 1fr; gap: 14px; }
   .photo-card { max-width: none; }
-  .sponge canvas { height: 170px; }
+  .slices canvas { height: 148px; }
+  .red254 { padding: 8px 0 56px; }
   #theories .chapter__copy { background: rgba(15,12,10,.86); box-shadow: none; }
 }
 
@@ -683,8 +691,8 @@ main { transition: opacity .5s var(--ease); }
 
 /* Desktop: the stone keeps its own side for the UV photographs too (as in v4) */
 @media (min-width: 901px) {
-  .uvset, .path { background: none; padding: 60px 0 100px; }
-  .uvset .wrap > *, .path .wrap > * { max-width: 56%; }
+  .uvset, .path, .red254 { background: none; padding: 60px 0 100px; }
+  .uvset .wrap > *, .path .wrap > *, .red254 .wrap > * { max-width: 56%; }
   .uvset__grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px 26px; }
   .path__grid { gap: 18px; }
   .path__grid img { max-height: 40vh; }

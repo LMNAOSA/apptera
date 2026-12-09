@@ -5,9 +5,9 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import Lenis from 'lenis';
 import { applyOpalShader, createOpalUniforms, HERO_POSE_DEG, KEY_LIGHT_INTENSITY, OPAL_FLASH_GAIN } from './opalTwinShader.js';
-import { TWIN, VIEWS, MEDIA, GREEN_LOCAL, BLUE_LOCAL } from './twin.js';
+import { TWIN, RED_LAYER, VIEWS, MEDIA, GREEN_LOCAL, BLUE_LOCAL } from './twin.js';
 import { initSpheres } from './spheres.js';
-import { initSponge } from './sponge.js';
+import { initSlices } from './slices.js';
 import { createMicroscope, scaleBar } from './microscope.js';
 
 const params = new URLSearchParams(location.search);
@@ -258,23 +258,15 @@ function setLoadState(p, msg) {
 }
 
 // ---------------- page content ----------------
-function bindTwin() {
-  document.querySelectorAll('[data-bind]').forEach((el) => {
-    const k = el.dataset.bind;
-    if (k === 'id') el.textContent = TWIN.id;
-    else if (k === 'name') el.textContent = TWIN.name;
-    else if (k === 'type') el.textContent = el.closest('.caption-block') ? TWIN.type.toLowerCase() : TWIN.type;
-    else if (TWIN.data[k] !== undefined) el.textContent = TWIN.data[k];
-  });
-  const host = document.getElementById('xrf-bars'); if (!host) return;
+function renderXrf(host, xrf) {
+  if (!host) return;
   host.innerHTML = '';
-  const xrf = TWIN.xrf;
   const fmt = (n) => Math.round(n).toLocaleString('en-AU');
   const pct = (ppm) => (ppm / 10000).toFixed(ppm >= 10000 ? 1 : 2);
   const row = (item, width, val) => {
     const li = document.createElement('li');
-    const err = item.sd ? ` ± ${fmt(item.sd)} ppm` : '';
-    const label = `${item.name} ${fmt(item.ppm)} ppm${err}`;
+    const err = item.sdText || (item.sd ? ` ± ${fmt(item.sd)} ppm` : '');
+    const label = `${item.name} ${item.wt || fmt(item.ppm) + ' ppm'}${err}`;
     li.tabIndex = 0;
     li.dataset.tip = label;
     li.setAttribute('aria-label', label);
@@ -292,10 +284,10 @@ function bindTwin() {
     wrap.appendChild(h);
     const ul = document.createElement('ul');
     if (kind === 'major') {
-      const max = 100; // weight percent
+      const max = 100;
       for (const it of items) {
         const wt = it.ppm / 10000;
-        const val = it.el === 'Al' ? `${fmt(it.ppm)} ppm` : `${pct(it.ppm)}%`;
+        const val = it.wt || (it.el === 'Al' ? `${fmt(it.ppm)} ppm` : `${pct(it.ppm)}%`);
         ul.appendChild(row(it, (wt / max) * 100, val));
       }
     } else if (kind === 'nd') {
@@ -310,6 +302,18 @@ function bindTwin() {
   group('The greater part', xrf.major, 'major');
   group('Also present', xrf.minor, 'minor');
   group('Traces', xrf.trace, 'trace');
+}
+
+function bindTwin() {
+  document.querySelectorAll('[data-bind]').forEach((el) => {
+    const k = el.dataset.bind;
+    if (k === 'id') el.textContent = TWIN.id;
+    else if (k === 'name') el.textContent = TWIN.name;
+    else if (k === 'type') el.textContent = el.closest('.caption-block') ? TWIN.type.toLowerCase() : TWIN.type;
+    else if (TWIN.data[k] !== undefined) el.textContent = TWIN.data[k];
+  });
+  renderXrf(document.getElementById('xrf-bars'), TWIN.xrf);
+  renderXrf(document.getElementById('xrf-red-bars'), RED_LAYER.xrf);
   const cap = document.getElementById('xrf-caption');
   if (cap && !TWIN.xrfIsExample) {
     cap.innerHTML = 'Handheld XRF, one spot on this stone. Elements below detection are not shown, and not detected doesn’t mean absent.';
@@ -333,7 +337,7 @@ const STAGES = {
   uv: { side: -1, py: 0.06, dist: 10.0, yaw: 0.2, lampAz: 30, lampEl: 49 },
   uvphotos: { side: 1, py: 0.06, dist: 10.6, yaw: 0.1, lampAz: 30, lampEl: 49 },
   phos: { side: 1, py: 0.06, dist: 10.0, yaw: 0.2, lampAz: 30, lampEl: 49, uv: 1, phos: 1 },
-  edge: { side: 1, py: 0.06, dist: 9.2, yaw: 0, lampAz: 38, lampEl: 34, lit: 1.0, spin: 1 },
+  edge: { side: 1, py: 0.06, dist: 9.2, yaw: 0.35, lampAz: 38, lampEl: 34, lit: 1.0 },
   theory: { side: 1, py: 0.06, dist: 12.5, yaw: 0.4, lampAz: 40, lampEl: 46 },
   ledger: { side: 1, py: 0.06, dist: 10.6, yaw: 0.05, lampAz: 26, lampEl: 50 },
   cta: { side: -1, py: 0.06, dist: 10.6, yaw: -0.6, lampAz: -40, lampEl: 38 },
@@ -351,8 +355,6 @@ function updateStage() {
     if (d < bestD) { bestD = d; best = s; }
   }
   currentKey = best?.dataset.stage || 'hero';
-  const ed = document.getElementById('edges');
-  if (ed) { const r = ed.getBoundingClientRect(); state.edgeP = Math.min(1, Math.max(0, (vh - r.top) / (r.height + vh))); }
   state.scroll = scrollY / Math.max(1, document.documentElement.scrollHeight - vh);
 }
 addEventListener('scroll', updateStage, { passive: true });
@@ -360,8 +362,6 @@ updateStage();
 
 function targetFor(key) {
   const t = { wire: 0, scan: 0, uv: 0, hyper: 0, phos: 0, treat: 0, lit: 1, ...STAGES[key] };
-  // hard matrix demo: scrolling through the chapter turns an edge past the lamp
-  if (t.spin) t.yaw = reduced ? 0.5 : -1.35 + state.edgeP * 2.7;
   // keep the stone inside the centred frame: a quarter of the frame width from centre
   const w = innerWidth, frame = Math.min(1240, w) - 2 * Math.min(64, Math.max(20, w * 0.04));
   t.px = (t.side * frame * 0.26) / w;
@@ -383,12 +383,12 @@ if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 const io = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) {
     e.target.classList.add('in');
-    e.target.querySelector('.chapter__copy')?.classList.add('in');
+    e.target.querySelector('.chapter__copy, .red254__copy')?.classList.add('in');
     e.target.querySelectorAll('.xrf__bars i').forEach((b) => (b.style.width = b.dataset.w + '%'));
     io.unobserve(e.target);
   }
 }, { threshold: 0.2 });
-document.querySelectorAll('.chapter').forEach((s) => { s.querySelector('.chapter__copy')?.classList.add('reveal'); io.observe(s); });
+document.querySelectorAll('.chapter, .red254').forEach((s) => { s.querySelector('.chapter__copy, .red254__copy')?.classList.add('reveal'); io.observe(s); });
 
 // ---------------- interaction: turntable drag with inertia ----------------
 let lastX = 0, lastT = 0, pid = null;
@@ -674,8 +674,8 @@ const SECTIONS = [
   ['matrix', 'Matrix opal', 'Hard matrix and rainbow matrix'],
   ['colour', 'How opal makes colour', 'Silica spheres'],
   ['read', 'The SOLID', 'A twin of a real opal'], ['hyperspectral', 'Hyperspectral and XRF', 'Colour beyond colour'],
-  ['uv', 'Under UV', 'The opal level answers back'], ['opal-level', 'The opal level under 275 nm', 'Real photographs'], ['same-path', 'Following the same path', 'Uranium beside the opal'], ['afterglow', 'Afterglow', 'Phosphorescence, torch off'],
-  ['edges', 'A sponge, and a prism', 'How the two matrices behave'], ['theories', 'Working theories', 'Opal-level fluorescence, uranium, afterglow, reefs'],
+  ['uv', 'Under UV', 'The opal level answers back'], ['opal-level', 'The opal level under 275 nm', 'Real photographs'], ['red-254', 'Under 254 nm', 'The red layer, and its XRF'], ['same-path', 'Following the same path', 'Uranium beside the opal'], ['afterglow', 'Afterglow', 'Phosphorescence, torch off'],
+  ['edges', 'Two matrices, in section', 'Concrete and hard, as a cut face'], ['theories', 'Working theories', 'Opal-level fluorescence, uranium, afterglow, reefs'],
   ['ledger', 'Fingerprint and ledger', 'With TeraGlo'],
   ['contact', 'Contact', 'info@australianprovenanceproject.com.au'],
 ];
@@ -962,5 +962,5 @@ function updateMicroCamera(dt, focusY) {
 }
 
 initSpheres(reduced);
-initSponge(reduced);
+initSlices();
 window.__app = { state, setView, openPalette, VIEWS, torch, micro, setTorch, openMicro, closeMicro, get lenis() { return lenis; } };

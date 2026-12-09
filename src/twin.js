@@ -38,6 +38,39 @@ export const TWIN = {
   },
 };
 
+// Handheld XRF of opal-level material that fluoresces red under 254 nm shortwave.
+// One spot, Geochem 3-beam, 30 s, instrument reading "Sep 27-2".
+// Percents are as reported. ppm = percent × 10,000. sd is the instrument's ±3σ.
+// Readings whose 3σ is nearly as large as the value itself are kept in `edge`, not plotted.
+export const RED_LAYER = {
+  xrf: {
+    major: [
+      { el: 'LE', name: 'Light elements', ppm: 610400, sd: 5200, wt: '61.04%', sdText: '± 0.52%' },
+      { el: 'Si', name: 'Silicon', ppm: 224200, sd: 3100, wt: '22.42%', sdText: '± 0.31%' },
+      { el: 'Al', name: 'Aluminium', ppm: 75400, sd: 2200, wt: '7.54%', sdText: '± 0.22%' },
+      { el: 'S', name: 'Sulfur', ppm: 32550, sd: 600, wt: '3.255%', sdText: '± 0.060%' },
+      { el: 'Mg', name: 'Magnesium', ppm: 21900, sd: 6500, wt: '2.19%', sdText: '± 0.65%' },
+      { el: 'Ca', name: 'Calcium', ppm: 20820, sd: 360, wt: '2.082%', sdText: '± 0.036%' },
+    ],
+    minor: [
+      { el: 'Ti', name: 'Titanium', ppm: 6270, sd: 540 },
+      { el: 'Fe', name: 'Iron', ppm: 5280, sd: 160 },
+      { el: 'K', name: 'Potassium', ppm: 1390, sd: 130 },
+    ],
+    trace: [
+      { el: 'P', name: 'Phosphorus', ppm: 380, sd: 130 },
+      { el: 'Ba', name: 'Barium', ppm: 213, sd: 64 },
+      { el: 'Zr', name: 'Zirconium', ppm: 209, sd: 7 },
+      { el: 'Sr', name: 'Strontium', ppm: 59, sd: 4 },
+      { el: 'Cu', name: 'Copper', ppm: 39, sd: 12 },
+      { el: 'Rb', name: 'Rubidium', ppm: 26, sd: 3 },
+      { el: 'Nb', name: 'Niobium', ppm: 11, sd: 4 },
+      { el: 'Pb', name: 'Lead', ppm: 8, sd: 4 },
+      { el: 'Y', name: 'Yttrium', ppm: 7, sd: 3 },
+    ],
+  },
+};
+
 // Real media slots. Leave null to show the visualisation; set a path under /media/
 // (e.g. '/media/uv-fluorescence.webp', '/media/afterglow.mp4') to swap in Lee's real imagery.
 export const MEDIA = {
